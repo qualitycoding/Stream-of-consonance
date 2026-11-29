@@ -15,7 +15,7 @@ Result: 77 tests pass (see the update at the end for the counts by file). The or
 | S9 validation | Partly | calibration harness run (docs/CALIBRATION.md); listening test only *designed* (docs/LISTENING_PROTOCOL.md) |
 | S10 docs/demo | Done | README, WAV demos (examples/out) |
 | Post-freeze: pitch-mode switch | Done | `consonance/pitchset.py` + `consonance/generator.py`; new tests in `tests/test_pitch_mode.py` (NOT part of the frozen manifest) |
-| GATE | NOT done | requires Mythos/Fable review — not available here |
+| GATE | NOT done | requires an Opus review (tier set by the owner, D-911) — not yet performed |
 
 ## Findings and deviations (honest list)
 1. **Bug found by the S9 harness, fixed:** `window=w` originally scored the candidate against the last `w` notes (w+1 sounding) while calibration measured `w`. Fixed: candidate is scored with the last `w-1` notes. Frozen tests do not cover `window`, so no test change was needed (a regression test for it should be added in the *next* protocol run).
@@ -45,4 +45,4 @@ CI runs the frozen-hash check before pytest; a `ValidityWarning` flags out-of-do
 fixes numeric diversity thresholds (written after S7, deviation D-910, provisional).
 
 Still open: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin refinement;
-sequential terms (design sketch only); the Mythos/Fable review gate.
+sequential terms (design sketch only); the Opus review gate gate.

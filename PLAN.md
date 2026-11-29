@@ -6,7 +6,7 @@ Authoring model tier: Sonnet (see Phase 0 limitation). Status: PLAN + IMPLEMENTE
 Given a target consonance value c*, generate a stream of tones whose model-consonance stays at c*. The model must be usable in reverse (sample/solve for tones given c*).
 
 ## Phase 0 — Diagnostic & tier delegation
-- Subagent spawning: NOT available in this environment (no spawn tool exposed). Tags below are recommendations for a host that supports it. The plan author ran at Sonnet tier, so tier-reserved work (architecture, pre-mortem) was performed at Sonnet and MUST get a Fable/Mythos review before acceptance (see Risk R-META).
+- Subagent spawning: NOT available in this environment (no spawn tool exposed). Tags below are recommendations for a host that supports it. The plan author ran at Sonnet tier, so tier-reserved work (architecture, pre-mortem) was performed at Sonnet and MUST get an Opus review before acceptance (review tier set to Opus by the owner on 2026-11-29, D-911) (see Risk R-META).
 - Tier hierarchy honoured: Mythos (orchestration, Reset decisions) > Fable (system design) > Opus (analysis/code logic) > Sonnet (synthesis/refactor) > Haiku (retrieval/parsing).
 
 ## Phase 1 — Isolation, research, checkpoints
@@ -34,12 +34,12 @@ Reset log: Before freezing, self-review found the first draft of the performance
 | S3 | Opus | Harmonicity (Milne pitch-class spectrum, Gaussian blur, template sweep, KL from uniform). | test_harmonicity green, CHECKPOINT |
 | S4 | Sonnet | Familiarity lookup (smoothed), `drop`/`strict` modes. | test_composite partial |
 | S5 | Opus | Composite + `score_with_candidates`, timbre guard. | test_composite green, CHECKPOINT |
-| S6 | Fable | Sampler design: candidate softmax, Metropolis chords, level-set dyads, optional Langevin refinement, diversity/novelty term, sequential terms (voice-leading, spectral distance). | design note approved by Mythos |
+| S6 | Fable | Sampler design: candidate softmax, Metropolis chords, level-set dyads, optional Langevin refinement, diversity/novelty term, sequential terms (voice-leading, spectral distance). | design note approved by Opus |
 | S7 | Opus | Implement S6; unreachable-target handling. | test_sampler, test_chord_mh green, CHECKPOINT |
 | S8 | Sonnet | Checkpoint/resume (atomic, .bak, versioned). | test_stream_and_checkpoint green |
 | S9 | Opus | Validation harness: (a) calibration table c* → realised score distribution; (b) small listening-test protocol for non-12-TET/inharmonic timbres; (c) diversity metrics. | report committed |
 | S10 | Haiku | Docs and usage examples. | docs build |
-| GATE | Mythos | Accept/Reset decision; reviews Risks R1–R12. | signed |
+| GATE | Opus | Accept/Reset decision; reviews Risks R1–R12. | signed |
 
 Resiliency: each step reads `.checkpoints/state.json` on start, writes it on exit; generate_stream resumes bit-identically (RNG state saved).
 
@@ -59,7 +59,7 @@ Resiliency: each step reads `.checkpoints/state.json` on start, writes it on exi
 | R10 | Real-time use: model evaluation too slow for an audio thread | Medium | Precompute tables/level sets off-thread; perf budget |
 | R11 | Checkpoint corruption/half-write | Medium | Atomic replace + .bak + versioning (frozen tests) |
 | R12 | Test tampering by implementing agent | Medium | `sha256sum -c` in CI gate |
-| R-META | Pre-mortem authored at Sonnet tier only | High | Mythos/Fable review required at GATE before acceptance |
+| R-META | Pre-mortem authored at Sonnet tier only | High | Opus review required at GATE before acceptance |
 
 ### Round 2 — re-examine after controls
 - R1: residual because controls reduce but do not eliminate perceptual mismatch -> reclassified Medium (documented domain warning + labelling; listening protocol quantifies error).
@@ -70,7 +70,7 @@ Resiliency: each step reads `.checkpoints/state.json` on start, writes it on exi
 
 ### Round 3 — re-examine
 No new critical/high vectors found. Highest residual severity: Medium.
-**Result: 0 critical / 0 high after Round 3, conditional on (a) S0 not contradicting frozen tests and (b) GATE review by Mythos/Fable.** These two conditions are stated dependencies, not solved risks.
+**Result: 0 critical / 0 high after Round 3, conditional on (a) S0 not contradicting frozen tests and (b) GATE review by Opus.** These two conditions are stated dependencies, not solved risks.
 
 ## Known limitations (honest)
 - Sampler design is this plan's proposal (G2), not a published method.
