@@ -22,7 +22,7 @@ notes_hz = g.hz(res.notes)
 | `"free"` | any frequency on a fine cent grid — just intonation and arbitrary microtonal pitches | `resolution_cents` (1.0), or `snap_to=JUST_INTERVALS_CENTS` for a JI lattice |
 
 Both modes feed the same sampler, so accuracy is comparable (docs/PITCH_MODES.md); standard mode with 25 candidates
-per 2 octaves is coarser but still lands within ±0.25 of the target 93–99% of the time. Low-level use:
+per 2 octaves is coarser but still lands within ±0.25 of the target 92–100% of the time. Low-level use:
 `pitchset.candidate_cents(mode, low, high, ...)` builds the candidate array, `sampler.generate_stream` consumes it.
 - `sigma` = how tightly the level set {C = c*} is enforced (score units). `window` = notes sounding together.
 - Whole-chord sampling: `sampler.metropolis_chord`; dyads: exact lookup `sampler.dyad_level_set`.
@@ -40,9 +40,9 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 93–99% of
 Needs Python 3.10 or later and `numpy`. Install with `pip install .` (add `[dev]` for the test tools), or run from the
 repository root with `pip install numpy pytest`.
 
-Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 111 tests. 84 are frozen: the original 42, listed in
-`tests/FROZEN.sha256`, 8 regression tests in `tests/FROZEN-R2.sha256`, and 34 voice-leading and refinement tests in
-`tests/FROZEN-R3.sha256`. The other 27 (pitch modes, validity warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
+Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 187 tests. 160 are frozen: the original 42, listed in
+`tests/FROZEN.sha256`, 8 regression tests in `tests/FROZEN-R2.sha256`, 34 voice-leading and refinement tests in
+`tests/FROZEN-R3.sha256`, and 76 golden-value tests against R incon in `tests/FROZEN-R4.sha256`. The other 27 (pitch modes, validity warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
 Calibration: `python scripts/calibration_report.py docs` -> docs/CALIBRATION.md; `python scripts/compare_pitch_modes.py docs` -> docs/PITCH_MODES.md.
 Diversity thresholds for judging mode collapse: docs/S6_DIVERSITY_DESIGN.md.
 

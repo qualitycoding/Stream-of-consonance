@@ -32,3 +32,9 @@
    before the freeze (listed in `tests/FROZEN.md`), and one design change followed a probe: refinement requires
    `familiarity_mode="off"` because the familiarity step function made refinement raise the realised error. The
    spectral-distance term in the plan's S6 row is still not implemented. No review has happened (the reviewer is Opus, D-911).
+9. **D-913 — scoring corrected to match the published implementation (2026-11-29).** A comparison with the real R
+   incon/hrep code (golden values, `tests/golden/`) showed two departures: coincident partials unmerged in the roughness, and
+   octave doublings counted twice in harmonicity. Fixed in `consonance/interference.py` and `consonance/harmonicity.py`. This
+   changes scores for chords with octave relations (up to 0.08), so the calibration tables were regenerated. The frozen tests
+   were not contradicted (all still pass); they simply did not cover it. R was installed from apt, incon/hrep/abcR built from
+   source, and two unused CRAN packages (`hht`, `numbers`) replaced by empty stand-ins because CRAN is unreachable here.

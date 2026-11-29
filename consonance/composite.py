@@ -44,13 +44,14 @@ class Weights:
 
 class CompositeModel:
     def __init__(self, timbre: Timbre, weights: Weights | None = None, familiarity_mode: str = "drop",
-                 max_hz: float = 20000.0):
+                 max_hz: float = 20000.0, snap_partials: bool = False):
         if familiarity_mode not in ("drop", "strict", "off"):
             raise ValueError("familiarity_mode must be 'drop', 'strict' or 'off'")
         self.timbre = timbre
         self.weights = weights if weights is not None else Weights()
         self.familiarity_mode = familiarity_mode
         self.max_hz = max_hz
+        self.snap_partials = snap_partials          # True reproduces hrep exactly (partials rounded to whole cents)
 
     # -- guards ---------------------------------------------------------------------------------------------
     def validity_notes(self, *, twelve_tet_only: bool = True) -> list:
@@ -100,7 +101,7 @@ class CompositeModel:
         cents = 1200.0 * np.log2(f / REF_HZ)
         return {
             "interference": float(dissonance_from_partials(F, A, "hutchinson")[0]),
-            "harmonicity": harmonicity(cents, self.timbre),
+            "harmonicity": harmonicity(cents, self.timbre, snap_partials=self.snap_partials),
             "familiarity": self._fam(cents),
             "n_notes": int(f.size),
         }
@@ -125,7 +126,7 @@ class CompositeModel:
         cents = 1200.0 * np.log2(f / REF_HZ)
         w = self.weights
         return float(w.intercept + w.interference * dissonance_from_partials(F, A, "hutchinson")[0]
-                     + w.harmonicity * harmonicity(cents, self.timbre) + w.familiarity * fam.neutral_log_prob()
+                     + w.harmonicity * harmonicity(cents, self.timbre, snap_partials=self.snap_partials) + w.familiarity * fam.neutral_log_prob()
                      + w.n_notes * f.size)
 
     # -- vectorised: score held ∪ {candidate} for every candidate --------------------------------------------
@@ -142,7 +143,7 @@ class CompositeModel:
         rough = dissonance_from_partials(F, A, "hutchinson")
         held_c = 1200.0 * np.log2(held / REF_HZ) if held.size else np.empty(0)
         cand_c = 1200.0 * np.log2(cand / REF_HZ)
-        har = harmonicity_with_candidates(held_c, cand_c, self.timbre)
+        har = harmonicity_with_candidates(held_c, cand_c, self.timbre, snap_partials=self.snap_partials)
         famv = np.empty(n)
         held_list = held_c.tolist()
         for i in range(n):

@@ -11,13 +11,14 @@
  ],
  "gate": "pending: Opus review not performed (tier set to Opus by the owner, D-911)",
  "tests": {
-  "total": 111,
-  "passed": 111,
-  "frozen": 84,
+  "total": 187,
+  "passed": 187,
+  "frozen": 160,
   "frozen_manifests": [
    "tests/FROZEN.sha256",
    "tests/FROZEN-R2.sha256",
-   "tests/FROZEN-R3.sha256"
+   "tests/FROZEN-R3.sha256",
+   "tests/FROZEN-R4.sha256"
   ],
   "modified": false
  },
@@ -27,7 +28,6 @@
   "reason": "outstanding-issues pass"
  },
  "open_items": [
-  "golden-value validation vs R incon",
   "listening test",
   "Opus review gate",
   "spectral-distance sequential term"

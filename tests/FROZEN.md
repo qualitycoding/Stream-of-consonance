@@ -19,3 +19,9 @@ limit h^2 |grad C|^2 / sigma^2 < 4), and the generator-level separation check re
 feeding infeasible starts. The real-model thresholds were set after probes and leave wide margins (see the comments
 in the files). Mutation checks: dropping the Metropolis proposal correction or accepting every proposal fails the
 Gaussian test; ignoring minimum separation fails the separation test.
+
+## Tranche R4 (golden values from R incon, frozen 2026-11-29)
+`tests/test_golden_incon.py` and `tests/golden/incon_reference.csv` (hashes in `FROZEN-R4.sha256`). The oracle is external:
+real output of the R packages incon and hrep. The tests were written after the comparison had shown the two departures from
+the published model (see D-913), so they pin the fixed behaviour. Mutation checks: turning off partial merging fails 10 tests;
+turning off pitch-class de-duplication fails 9.

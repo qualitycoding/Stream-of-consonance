@@ -42,8 +42,22 @@ def _pair_terms(model: str, f1, f2, a1, a2):
     raise ValueError(f"unknown interference model {model!r}")
 
 
-def dissonance_from_partials(F: np.ndarray, A: np.ndarray, model: str = "sethares", chunk: int = 512) -> np.ndarray:
-    """Batch roughness. F, A: (N, K). Returns (N,). Sum over unordered partial pairs; Hutchinson is divided by sum(A**2)."""
+def _merge_coincident(f: np.ndarray, a: np.ndarray, digits: int = 6) -> np.ndarray:
+    """Merge partials that coincide (equal MIDI pitch to `digits` decimals) into one, as hrep does before computing
+    Hutchinson-Knopoff roughness: amplitudes add incoherently, sqrt(sum a^2). The merged amplitude sits on the first
+    partial of each group and the others get 0, so sum(a^2) is unchanged. f, a: (n, K). Returns merged amplitudes."""
+    key = np.round(69.0 + 12.0 * np.log2(f / 440.0), digits)
+    same = key[:, :, None] == key[:, None, :]                                  # (n, K, K)
+    sumsq = (same * (a ** 2)[:, None, :]).sum(axis=2)
+    earlier = np.tril(np.ones((f.shape[1], f.shape[1]), dtype=bool), -1)       # j < i
+    first = ~(same & earlier[None]).any(axis=2)
+    return np.where(first, np.sqrt(sumsq), 0.0)
+
+
+def dissonance_from_partials(F: np.ndarray, A: np.ndarray, model: str = "sethares", chunk: int = 512,
+                             merge_coincident: bool = True) -> np.ndarray:
+    """Batch roughness. F, A: (N, K). Returns (N,). Sum over unordered partial pairs; Hutchinson is divided by sum(A**2).
+    For Hutchinson, coincident partials are merged first (`merge_coincident`), matching incon/hrep."""
     F = np.atleast_2d(F)
     A = np.atleast_2d(A)
     n, k = F.shape
@@ -51,6 +65,8 @@ def dissonance_from_partials(F: np.ndarray, A: np.ndarray, model: str = "sethare
     out = np.empty(n)
     for s in range(0, n, chunk):
         f, a = F[s:s + chunk], A[s:s + chunk]
+        if model == "hutchinson" and merge_coincident:
+            a = _merge_coincident(f, a)
         terms = _pair_terms(model, f[:, iu], f[:, ju], a[:, iu], a[:, ju])
         tot = terms.sum(axis=1)
         if model == "hutchinson":

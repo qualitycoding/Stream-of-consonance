@@ -13,7 +13,7 @@ def _weights(timbre, rho_exponent):
     return np.asarray(timbre.ratios), np.asarray(timbre.amps) ** rho_exponent
 
 
-def _note_spectra(cents, timbre, n_bins, grid_cents, sigma, rho_exponent, chunk=128):
+def _note_spectra(cents, timbre, n_bins, grid_cents, sigma, rho_exponent, chunk=128, snap_partials=False):
     """(N,) fundamental pitch classes in cents -> (N, n_bins) smoothed circular spectra."""
     cents = np.atleast_1d(np.asarray(cents, dtype=float))
     ratios, w = _weights(timbre, rho_exponent)
@@ -22,6 +22,8 @@ def _note_spectra(cents, timbre, n_bins, grid_cents, sigma, rho_exponent, chunk=
     out = np.empty((cents.size, n_bins))
     for s in range(0, cents.size, chunk):
         pos = np.mod(cents[s:s + chunk, None] + offs[None, :], 1200.0)         # (n,P)
+        if snap_partials:                                                      # hrep: round(mean) to a whole bin
+            pos = np.mod(np.round(pos / grid_cents) * grid_cents, 1200.0)
         d = np.abs(bins[None, None, :] - pos[:, :, None])
         d = np.minimum(d, 1200.0 - d)
         out[s:s + chunk] = (w[None, :, None] * np.exp(-0.5 * (d / sigma) ** 2)).sum(axis=1)
@@ -41,25 +43,51 @@ def _kl_from_uniform_bits(S, T):
     return np.maximum(term.sum(axis=1), 0.0)
 
 
-def _template(timbre, n_bins, grid_cents, sigma, rho_exponent):
-    return _note_spectra([0.0], timbre, n_bins, grid_cents, sigma, rho_exponent)[0]
+def _template(timbre, n_bins, grid_cents, sigma, rho_exponent, snap_partials=False):
+    return _note_spectra([0.0], timbre, n_bins, grid_cents, sigma, rho_exponent, snap_partials=snap_partials)[0]
 
 
-def harmonicity(cents, timbre, grid_cents: float = 1.0, sigma: float = SIGMA_CENTS, rho_exponent: float = RHO_EXPONENT) -> float:
-    """Pitch-class harmonicity (bits) of notes given as cents (any octave; only pitch class matters)."""
+PC_TOLERANCE_CENTS = 1e-6
+
+
+def unique_pitch_classes(cents) -> np.ndarray:
+    """Pitch classes (cents mod 1200) with duplicates removed (equal to within PC_TOLERANCE_CENTS, circularly).
+    incon reduces a chord to its pitch-class *set* before computing harmonicity, so octave doublings count once."""
+    pc = np.sort(np.mod(np.asarray(cents, dtype=float).ravel(), 1200.0))
+    if pc.size == 0:
+        return pc
+    keep = np.concatenate([[True], np.diff(pc) > PC_TOLERANCE_CENTS])
+    pc = pc[keep]
+    if pc.size > 1 and pc[-1] - pc[0] > 1200.0 - PC_TOLERANCE_CENTS:           # first and last coincide across the wrap
+        pc = pc[:-1]
+    return pc
+
+
+def harmonicity(cents, timbre, grid_cents: float = 1.0, sigma: float = SIGMA_CENTS, rho_exponent: float = RHO_EXPONENT,
+                snap_partials: bool = False) -> float:
+    """Pitch-class harmonicity (bits) of notes given as cents (any octave; only the set of pitch classes matters,
+    so octave doublings count once). snap_partials=True rounds partial positions to whole bins as hrep does."""
     c = np.asarray(cents, dtype=float).ravel()
     if c.size == 0 or not np.all(np.isfinite(c)):
         raise ValueError("cents must be finite and non-empty")
     B = int(round(1200.0 / grid_cents))
-    S = _note_spectra(c, timbre, B, grid_cents, sigma, rho_exponent).sum(axis=0, keepdims=True)
-    return float(_kl_from_uniform_bits(S, _template(timbre, B, grid_cents, sigma, rho_exponent))[0])
+    S = _note_spectra(unique_pitch_classes(c), timbre, B, grid_cents, sigma, rho_exponent,
+                      snap_partials=snap_partials).sum(axis=0, keepdims=True)
+    return float(_kl_from_uniform_bits(S, _template(timbre, B, grid_cents, sigma, rho_exponent, snap_partials))[0])
 
 
 def harmonicity_with_candidates(held_cents, cand_cents, timbre, grid_cents: float = 1.0,
-                                sigma: float = SIGMA_CENTS, rho_exponent: float = RHO_EXPONENT) -> np.ndarray:
+                                sigma: float = SIGMA_CENTS, rho_exponent: float = RHO_EXPONENT,
+                                snap_partials: bool = False) -> np.ndarray:
     """Vectorised harmonicity of held ∪ {candidate} for each candidate. Returns (N,)."""
     B = int(round(1200.0 / grid_cents))
-    held = np.asarray(held_cents, dtype=float).ravel()
-    S0 = _note_spectra(held, timbre, B, grid_cents, sigma, rho_exponent).sum(axis=0) if held.size else np.zeros(B)
-    S = S0[None, :] + _note_spectra(cand_cents, timbre, B, grid_cents, sigma, rho_exponent)
-    return _kl_from_uniform_bits(S, _template(timbre, B, grid_cents, sigma, rho_exponent))
+    held = unique_pitch_classes(held_cents)
+    cand = np.asarray(cand_cents, dtype=float).ravel()
+    S0 = (_note_spectra(held, timbre, B, grid_cents, sigma, rho_exponent, snap_partials=snap_partials).sum(axis=0)
+          if held.size else np.zeros(B))
+    add = _note_spectra(cand, timbre, B, grid_cents, sigma, rho_exponent, snap_partials=snap_partials)
+    if held.size:                                                  # a candidate whose pitch class is already sounding adds nothing
+        d = np.abs(np.mod(cand, 1200.0)[:, None] - held[None, :])
+        d = np.minimum(d, 1200.0 - d)
+        add = add * (~(d <= PC_TOLERANCE_CENTS).any(axis=1))[:, None]
+    return _kl_from_uniform_bits(S0[None, :] + add, _template(timbre, B, grid_cents, sigma, rho_exponent, snap_partials))

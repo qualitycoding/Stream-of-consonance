@@ -1,6 +1,6 @@
 # Voice leading and Langevin refinement (model-consonance, not perceptual)
 
-Setup: {"grid_cents": 10.0, "window": 3, "n_steps": 20, "seeds": [1, 2, 3], "start": [0.0, 700.0], "seconds": 87.16411185264587}
+Setup: {"grid_cents": 10.0, "window": 3, "n_steps": 20, "seeds": [1, 2, 3], "start": [0.0, 700.0], "seconds": 87.67612886428833}
 
 Free pitch mode, novelty 1.5. `full` = the composite score the sampler targets; `smooth` = the same without the corpus-familiarity step function, which is what refinement targets. With familiarity `off` the two are identical.
 
@@ -16,11 +16,11 @@ Free pitch mode, novelty 1.5. `full` = the composite score the sampler targets; 
 | 0.8 | 1 | project | off | 189 | 0.038 | 0.038 | 12.7 | 0% |
 | 0.8 | 2 | project | off | 143 | 0.033 | 0.033 | 14.0 | 0% |
 | 1.6 | 0 | none | drop | 918 | 0.076 | 0.080 | 15.7 | 0% |
-| 1.6 | 1 | none | drop | 359 | 0.078 | 0.081 | 13.3 | 0% |
+| 1.6 | 1 | none | drop | 359 | 0.080 | 0.083 | 13.3 | 0% |
 | 1.6 | 2 | none | drop | 309 | 0.114 | 0.123 | 12.7 | 0% |
 | 1.6 | 0 | none | off | 928 | 0.088 | 0.088 | 14.3 | 0% |
 | 1.6 | 1 | none | off | 362 | 0.090 | 0.090 | 12.7 | 0% |
 | 1.6 | 2 | none | off | 292 | 0.109 | 0.109 | 13.7 | 0% |
-| 1.6 | 0 | project | off | 872 | 0.027 | 0.027 | 15.3 | 0% |
+| 1.6 | 0 | project | off | 872 | 0.027 | 0.027 | 15.7 | 0% |
 | 1.6 | 1 | project | off | 375 | 0.028 | 0.028 | 14.3 | 0% |
 | 1.6 | 2 | project | off | 281 | 0.048 | 0.048 | 13.3 | 0% |
