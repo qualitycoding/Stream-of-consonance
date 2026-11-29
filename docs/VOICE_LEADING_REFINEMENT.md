@@ -4,6 +4,9 @@ Setup: {"grid_cents": 10.0, "window": 3, "n_steps": 20, "seeds": [1, 2, 3], "sta
 
 Free pitch mode, novelty 1.5. `full` = the composite score the sampler targets; `smooth` = the same without the corpus-familiarity step function, which is what refinement targets. With familiarity `off` the two are identical.
 
+
+**Collapse flag caveat.** The collapse thresholds (docs/S6_DIVERSITY_DESIGN.md) were derived for window 4, a 5-cent grid and 30 notes. This table uses window 3, a 10-cent grid and 20 notes, so the flag is indicative only. The 0% entries say only that no stream crossed the thresholds, not that diversity matches the calibration setting.
+
 | target | voice-leading weight | refine | familiarity | mean leap (cents) | full-score |err| | smooth-score |err| | distinct pcs | collapsed |
 |---|---|---|---|---|---|---|---|---|
 | 0.8 | 0 | none | drop | 819 | 0.079 | 0.267 | 15.0 | 0% |

@@ -9,3 +9,17 @@
 
 Pre-mortem rounds repeated to zero Critical risks; the High risk is retained
 honestly with owner and mitigation.
+
+## Update 2026-11-29 (after the Opus review)
+
+R1 to R12 of PLAN.md were revisited. Status changes and new risks:
+
+| Risk | Severity | Mitigation | Status |
+|---|---|---|---|
+| R5 (round 2): "familiarity handled by the discrete grid" | Medium | Not delivered as written: refinement requires `familiarity_mode="off"` and is free-mode only (D-912) | Open, disclosed |
+| R10: precompute off-thread | Medium | Not delivered; offline only. About 0.53 s per note in free mode with a 1-cent grid after harmonicity was made to evaluate each pitch class once | Open |
+| R13: checkpoint resumes under a different model | High | `energy_tag` and candidate SHA-256 in the checkpoint configuration; tests in R6 | Closed |
+| R14: score discontinuities (familiarity step, pitch-class duplicates) mislead gradient or level-set methods | Medium | `familiarity_tolerance_cents`, `familiarity_mode="off"`, documentation, tests pinning the known jumps | Open, documented |
+| R15: scripts and documents drift apart (calibration default) | Medium | Script default now equals the committed setting; README states it | Mitigated |
+| R16: conclusions rest on 3 seeds and one configuration, and thresholds were set after probes | Medium | Disclosed in S6 note, D-910 and the derived documents; no re-derivation done | Open |
+| R17: listening test not done, so no perceptual validity claim | High | Protocol only (`docs/LISTENING_PROTOCOL.md`); every document says model-consonance, not perceptual | Open |

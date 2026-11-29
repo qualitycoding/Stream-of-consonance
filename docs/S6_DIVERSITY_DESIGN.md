@@ -2,7 +2,7 @@
 
 Closes the gap recorded in PLAN.md (risk R7: "diversity metric threshold unspecified"). Written retrospectively,
 after S7 was implemented; that ordering departs from the plan and is recorded in `DEVIATIONS.md` (D-910).
-Review status: same-author only. The plan's approval of this note (now an Opus review, D-911) has not happened.
+Review status: the Opus review (reviews/OPUS_REVIEW.md, D-915) read this note and found the thresholds used outside their derivation setting; caveats added where that happens. It did not independently re-derive the thresholds.
 
 ## Metrics
 Over one stream of N generated notes, with pitch classes binned to quarter tones (24 bins of 50 cents):
@@ -27,6 +27,7 @@ Basis (calibration run, re-measured on 2026-11-29 after the incon-parity fixes (
 | 2.4 | 5.7 | 38% | 100% |
 
 The thresholds sit in the gap between the worst healthy row (13 pcs, 16%) and the collapsed row (5.7 pcs, 38%). The share threshold is close to the collapsed row.
+The share threshold was chosen after seeing that data (D-910). The first probe that motivated the note (error 0.079 to 0.135) is not backed by a stored artefact.
 They are provisional: three seeds and one configuration cannot show where the boundary lies inside the gap.
 Re-derive them if the window, timbre, grid or novelty weight changes.
 

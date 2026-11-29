@@ -83,11 +83,15 @@ def harmonicity_with_candidates(held_cents, cand_cents, timbre, grid_cents: floa
     B = int(round(1200.0 / grid_cents))
     held = unique_pitch_classes(held_cents)
     cand = np.asarray(cand_cents, dtype=float).ravel()
+    # Harmonicity depends on a candidate only through its pitch class, so evaluate each distinct pitch class once
+    # (a 1-cent grid spanning two octaves has twice as many candidates as pitch classes).
+    cand, inverse = np.unique(np.mod(cand, 1200.0), return_inverse=True)
     S0 = (_note_spectra(held, timbre, B, grid_cents, sigma, rho_exponent, snap_partials=snap_partials).sum(axis=0)
           if held.size else np.zeros(B))
     add = _note_spectra(cand, timbre, B, grid_cents, sigma, rho_exponent, snap_partials=snap_partials)
     if held.size:                                                  # a candidate whose pitch class is already sounding adds nothing
-        d = np.abs(np.mod(cand, 1200.0)[:, None] - held[None, :])
+        d = np.abs(cand[:, None] - held[None, :])
         d = np.minimum(d, 1200.0 - d)
         add = add * (~(d <= PC_TOLERANCE_CENTS).any(axis=1))[:, None]
-    return _kl_from_uniform_bits(S0[None, :] + add, _template(timbre, B, grid_cents, sigma, rho_exponent, snap_partials))
+    out = _kl_from_uniform_bits(S0[None, :] + add, _template(timbre, B, grid_cents, sigma, rho_exponent, snap_partials))
+    return np.asarray(out)[np.asarray(inverse).reshape(-1)]

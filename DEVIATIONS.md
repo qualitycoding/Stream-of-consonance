@@ -40,4 +40,9 @@
    source, and two unused CRAN packages (`hht`, `numbers`) replaced by empty stand-ins because CRAN is unreachable here.
 10. **D-914 — spectral-distance term added (2026-11-29).** Test-first for the unit tests; generator thresholds from probes. It closes the last
    unimplemented part of the plan's S6 row. Its useful range is narrow (collapse at weights of 40 and above), recorded in
-   `docs/SPECTRAL_DISTANCE.md`. No review has happened (reviewer: Opus, D-911).
+   `docs/SPECTRAL_DISTANCE.md`. Reviewed by Opus: see D-915.
+11. **D-915 — Opus review answered (2026-11-29).** The review (`reviews/OPUS_REVIEW.md`) found a checkpoint-identity defect (fixed), a calibration-script
+   default that did not reproduce the committed table (fixed), a sampler test too loose to see a 15% error (new tight test in tranche R6; the original frozen
+   test is unchanged), and two score discontinuities. The default 12-TET detection tolerance of 20 cents is **kept**, because changing it alters every calibration
+   table and no golden test covers it; instead `familiarity_tolerance_cents` is exposed and the jump (about 0.8) and the 0.05 jump in `score_smooth`
+   are documented and pinned by tests that must be updated if the model is made continuous. Speed (review finding 7): the reviewer blamed the familiarity loop; profiling shows the harmonicity spectra dominate, now evaluated once per distinct pitch class (about 20% faster). Tranche R6 was written after reading the review, which is a departure from writing tests before the review; recorded here.

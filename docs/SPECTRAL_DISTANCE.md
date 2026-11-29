@@ -4,6 +4,9 @@ Setup: {"grid_cents": 10.0, "window": 3, "n_steps": 24, "seeds": [1, 2, 3], "sta
 
 Free pitch mode, novelty 1.5, no voice leading. Distance = 1 - cosine similarity of the pitch-class spectra of successive sonorities (the last 3 notes).
 
+
+**Collapse flag caveat.** The collapse thresholds (docs/S6_DIVERSITY_DESIGN.md) were derived for window 4, a 5-cent grid and 30 notes. This table uses window 3, a 10-cent grid and 24 notes, so the flag is indicative only. At weight 20 the mean is 9.3 distinct pitch classes against a threshold of 8, a marginal pass; the safe range is therefore about 5 to 15.
+
 | target | spectral weight | mean spectral distance | mean leap (cents) | score |err| | distinct pcs | collapsed |
 |---|---|---|---|---|---|---|
 | 0.8 | 0 | 0.298 | 798 | 0.088 | 17.3 | 0% |

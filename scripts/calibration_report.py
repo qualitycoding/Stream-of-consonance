@@ -14,7 +14,7 @@ hz = lambda c: REF * 2.0 ** (np.asarray(c, float) / 1200.0)
 TARGETS = [0.4, 0.8, 1.2, 1.6, 2.0, 2.4]
 SEEDS = [1, 2, 3]
 N_STEPS, WINDOW, SIGMA, TOL = 30, 4, 0.1, 0.25
-NOVELTY = float(os.environ.get('NOVELTY', '0'))
+NOVELTY = float(os.environ.get('NOVELTY', '1.5'))
 CANDS = np.arange(-600.0, 1800.0, 5.0)
 
 
