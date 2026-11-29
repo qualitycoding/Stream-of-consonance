@@ -7,6 +7,7 @@ Default coefficients are those of incon::har_19_composite_coef (MIT; see NOTICE)
 Hutchinson-Knopoff roughness -1.6200, harmonicity +1.7799, corpus dissonance (= -log P) -0.0892, i.e. +0.0892 on log P.
 incon defaults for the spectrum: 11 harmonics, amplitude 1/h (see timbre.harmonic_timbre)."""
 from __future__ import annotations
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -21,6 +22,11 @@ REF_HZ = 261.6255653005986  # C4; only fixes the pitch-class origin (harmonicity
 
 class UnsupportedTuningError(ValueError):
     """Familiarity is undefined for non-12-TET chords and familiarity_mode='strict'."""
+
+
+class ValidityWarning(UserWarning):
+    """The requested configuration lies outside the domain on which the composite weights were fitted, so scores
+    are an extrapolation (still usable for ordering, but absolute values and the target scale are less meaningful)."""
 
 
 class TimbreMismatchError(ValueError):
@@ -47,6 +53,31 @@ class CompositeModel:
         self.max_hz = max_hz
 
     # -- guards ---------------------------------------------------------------------------------------------
+    def validity_notes(self, *, twelve_tet_only: bool = True) -> list:
+        """Reasons the scores are outside the fitted domain (empty list = inside it).
+
+        Fitted domain: harmonic tones with 11 partials at amplitude 1/h, and 12-TET chords (so the corpus familiarity
+        term exists). `twelve_tet_only=False` means chords may be non-12-TET, where familiarity is dropped."""
+        notes = []
+        t = self.timbre
+        n = len(t.ratios)
+        harmonic = all(abs(r - (i + 1)) < 1e-9 for i, r in enumerate(t.ratios))
+        if not harmonic:
+            notes.append("inharmonic or non-consecutive partials: the harmonicity template and regression weights "
+                         "were fitted on harmonic tones")
+        elif n != 11 or any(abs(a - 1.0 / (i + 1)) > 1e-9 for i, a in enumerate(t.amps)):
+            notes.append("timbre differs from the calibration timbre (11 harmonics, amplitude 1/h)")
+        if not twelve_tet_only and self.familiarity_mode == "drop":
+            notes.append("non-12-TET pitches: the corpus familiarity term is undefined and omitted for those chords, "
+                         "but the weights were fitted with it, so absolute scores are shifted")
+        return notes
+
+    def warn_if_outside_domain(self, *, twelve_tet_only: bool = True) -> list:
+        notes = self.validity_notes(twelve_tet_only=twelve_tet_only)
+        for note in notes:
+            warnings.warn(note, ValidityWarning, stacklevel=3)
+        return notes
+
     def check_timbre(self, other: Timbre) -> None:
         if other != self.timbre:
             raise TimbreMismatchError("timbre used for synthesis differs from the timbre the model scores")

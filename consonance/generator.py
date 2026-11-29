@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .composite import CompositeModel
+from .composite import CompositeModel, ValidityWarning  # noqa: F401  (re-exported for filters)
 from .pitchset import PitchMode, candidate_cents, describe
 from .sampler import generate_stream
 from .timbre import Timbre, harmonic_timbre
@@ -31,6 +31,7 @@ class ToneStreamGenerator:
     min_separation_cents: float = 30.0
     novelty_weight: float = 1.5
     familiarity_mode: str = "drop"
+    warn_validity: bool = True   # emit ValidityWarning when the setup is outside the model's fitted domain
 
     def __post_init__(self):
         self.pitch_mode = PitchMode.coerce(self.pitch_mode)
@@ -40,6 +41,13 @@ class ToneStreamGenerator:
                                           snap_to=self.snap_to)
         if self.candidates.size == 0:
             raise ValueError("no candidate pitches in the requested range")
+        self.validity_notes = self.model.validity_notes(twelve_tet_only=self._twelve_tet_only())
+        if self.warn_validity:
+            self.model.warn_if_outside_domain(twelve_tet_only=self._twelve_tet_only())
+
+    def _twelve_tet_only(self) -> bool:
+        """True when every candidate is a 12-TET note (relative to a reference that is itself 12-TET)."""
+        return bool(np.allclose(np.mod(self.candidates, 100.0), 0.0, atol=1e-6))
 
     # -- helpers --------------------------------------------------------------------------------------------
     def hz(self, cents) -> np.ndarray:
