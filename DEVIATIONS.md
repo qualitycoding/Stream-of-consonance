@@ -21,5 +21,9 @@
    `GATE-G-003.md`. The `Lessons` repository has since gained entries from other work, so this repository's `lessons/` folder is a snapshot of the 11 lessons from this run, not the live store.
 
 6. **D-910 — S6 design note written after S7 (2026-11-29).** `docs/S6_DIVERSITY_DESIGN.md` fixes the diversity thresholds
-   the plan required before S7. It was written afterwards, from calibration data, and has no Mythos approval.
+   the plan required before S7. It was written afterwards, from calibration data, and has no review yet (the reviewer is now Opus, D-911).
    Thresholds are provisional.
+7. **D-911 — Review model changed to Opus (2026-11-29).** The owner set the GATE and design-note review tier to Opus,
+   replacing the Mythos/Fable review the plan required. The plan's tier hierarchy (PLAN.md line 10) is unchanged; Opus
+   sits below Fable and Mythos in it, so the plan's reasons for reserving those tiers (architecture and pre-mortem
+   review) are knowingly set aside by this decision. The review itself has not been performed.

@@ -9,7 +9,7 @@
   "phase4",
   "implementation:S0-S10"
  ],
- "gate": "pending: Mythos/Fable review not performed",
+ "gate": "pending: Opus review not performed (tier set to Opus by the owner, D-911)",
  "tests": {
   "total": 77,
   "passed": 77,
@@ -30,7 +30,7 @@
   "listening test",
   "Langevin refinement",
   "sequential terms (design sketch only)",
-  "Mythos/Fable review gate"
+  "Opus review gate"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",

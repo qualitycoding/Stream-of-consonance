@@ -2,7 +2,7 @@
 
 Closes the gap recorded in PLAN.md (risk R7: "diversity metric threshold unspecified"). Written retrospectively,
 after S7 was implemented; that ordering departs from the plan and is recorded in `DEVIATIONS.md` (D-910).
-Review status: same-author only. The plan's Mythos approval of this note has not happened.
+Review status: same-author only. The plan's approval of this note (now an Opus review, D-911) has not happened.
 
 ## Metrics
 Over one stream of N generated notes, with pitch classes binned to quarter tones (24 bins of 50 cents):
