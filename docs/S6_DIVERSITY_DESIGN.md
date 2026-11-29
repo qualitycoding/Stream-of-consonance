@@ -1,4 +1,4 @@
-# S6 design note: diversity thresholds and sequential terms
+# S6 design note: diversity thresholds, sequential terms and refinement
 
 Closes the gap recorded in PLAN.md (risk R7: "diversity metric threshold unspecified"). Written retrospectively,
 after S7 was implemented; that ordering departs from the plan and is recorded in `DEVIATIONS.md` (D-910).
@@ -36,9 +36,30 @@ Re-derive them if the window, timbre, grid or novelty weight changes.
 - Four-note sonorities reach about 2.0 at best by random search (p95 1.29), so targets near 2.4 are unreachable
   as sustained sonorities. Prefer targets at or below 2.0, or a smaller window, for varied output.
 
-## Sequential terms (voice-leading, spectral distance)
-Not implemented. Each note is scored only against the sounding window, so nothing penalises large leaps or
-abrupt timbral change between sonorities. Adding a sequential term would change the energy `C(S ∪ p)` used by the
-frozen sampler tests' contract, so it needs a new design and a new freeze. Candidate form, untested:
-`log_prior -= lambda * |p - previous note|` in cents, which the existing `log_prior` argument of `sample_next`
-could carry without touching the sampler. Open.
+## Sequential terms
+**Voice leading: implemented.** A log-prior `-w * |p - previous note| / scale` (Laplace in cents, default scale 200)
+added to the candidate weights through the sampler's existing `log_prior` path, so the energy contract of the original
+frozen tests is untouched and `w = 0` reproduces the earlier streams exactly. Measured (free mode, 10-cent grid, three
+seeds, 20 notes, `docs/VOICE_LEADING_REFINEMENT.md`): mean leap falls from about 820 to 200 cents at `w = 1` and 140
+at `w = 2` for target 0.8, and from about 920 to 360 and 310 for target 1.6, with no collapsed streams. At `w = 1`
+realised-score error is essentially unchanged (0.079 to 0.073 and 0.076 to 0.078). At `w = 2` it rises somewhat at
+target 1.6 (0.076 to 0.114) and distinct pitch classes fall from 15.7 to 12.7. Default stays `w = 0`; about 1 is a
+sensible choice when smooth melodic motion matters. Three seeds and one configuration, so these are indications.
+
+**Spectral distance between successive sonorities: not implemented.** Only the melodic-leap term exists.
+
+## Langevin refinement
+**Implemented** in `consonance/refine.py`, for free pitch mode only (it moves notes off any grid):
+- `project_to_level_set`: deterministic damped minimum-norm Gauss-Newton step onto {C = c*}, with backtracking, a
+  single-coordinate fallback at kinks, bounds and minimum separation. Reports `converged`; it can stall in a local
+  minimum of C that lies above the target, which is a property of the landscape, not a bug.
+- `mala`: Metropolis-adjusted Langevin sampler for the same distribution the discrete sampler approximates, with
+  continuous pitches. The correction uses the true score, so finite-difference gradients cannot bias it.
+- The generator applies it to each newly chosen note (`refine="project"` or `"mala"`), holding the other notes fixed.
+
+Design consequence: refinement needs a score it can follow. The corpus-familiarity term is a step function (a chord
+within 20 cents of a 12-TET type gets a corpus value, otherwise a constant), so refining against the smooth score while
+the sampler targets the stepped one made the realised error *worse* in the first probe (full-score error 0.079 to 0.135
+at target 0.8). The generator therefore refuses `refine` unless `familiarity_mode="off"`, which uses the constant for
+every chord. With it, projection cuts realised error about 2 to 3 times (0.102 to 0.043 at 0.8; 0.088 to 0.027 at 1.6).
+Cost: the familiarity term is gone from the score in that configuration, which `ValidityWarning` states.

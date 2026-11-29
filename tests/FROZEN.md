@@ -9,3 +9,13 @@ Design rule used: assertions are literature orderings, exact linear/analytic ide
 off-by-one and R-2 checkpoint rotation of a corrupt file over the good backup. Verified to fail against the pre-fix
 code by mutation (restoring each bug turns it red) and pass on the fixed code. The original tranche and its hashes
 are unchanged. `scripts/verify_frozen.sh` checks both manifests.
+
+## Tranche R3 (voice leading and Langevin refinement, frozen 2026-11-29)
+`tests/test_voice_leading.py` and `tests/test_langevin.py` (hashes in `FROZEN-R3.sha256`). The analytic and toy-model
+tests were written before the implementation and failed first (ImportError). Three parameters in them were corrected
+before the freeze because my own test setup was wrong, not the code: the minimum-separation case now uses a
+reachable-in-principle but constraint-limited target, the 2-D chain step is h = 3 (h = 15 is outside the stability
+limit h^2 |grad C|^2 / sigma^2 < 4), and the generator-level separation check reads the generated stream instead of
+feeding infeasible starts. The real-model thresholds were set after probes and leave wide margins (see the comments
+in the files). Mutation checks: dropping the Metropolis proposal correction or accepting every proposal fails the
+Gaussian test; ignoring minimum separation fails the separation test.
