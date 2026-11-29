@@ -19,3 +19,22 @@ limit h^2 |grad C|^2 / sigma^2 < 4), and the generator-level separation check re
 feeding infeasible starts. The real-model thresholds were set after probes and leave wide margins (see the comments
 in the files). Mutation checks: dropping the Metropolis proposal correction or accepting every proposal fails the
 Gaussian test; ignoring minimum separation fails the separation test.
+
+## Tranche R4 (golden values from R incon, frozen 2026-11-29)
+`tests/test_golden_incon.py` and `tests/golden/incon_reference.csv` (hashes in `FROZEN-R4.sha256`). The oracle is external:
+real output of the R packages incon and hrep. The tests were written after the comparison had shown the two departures from
+the published model (see D-913), so they pin the fixed behaviour. Mutation checks: turning off partial merging fails 10 tests;
+turning off pitch-class de-duplication fails 9.
+
+## Tranche R5 (spectral distance, frozen 2026-11-29)
+`tests/test_spectral_distance.py` (hashes in `FROZEN-R5.sha256`). Unit tests were written first and failed (ImportError); the
+generator-level thresholds were set after probes (see the comments in the file). Mutation check: replacing the spectral prior by
+zeros fails the generator tests.
+
+## Tranche R6 (answers to the Opus review, frozen 2026-11-29)
+`tests/test_review_r6.py` (hash in `FROZEN-R6.sha256`). The tests were written after reading the review and failed against
+the code before the fixes (11 of 20 red; the other 9 pin behaviour that was already correct, such as the tight sampler bound, state-dependent
+resume, and continuity away from coincident pitch classes). Mutation checks: dropping the energy tag from the checkpoint configuration fails 4 tests;
+widening the sampler sigma by 15% fails the 3 tight-distribution tests (the original loose test still passes it, which is review finding 5);
+letting an unsupported-schema file rotate over the backup fails its test. Two tests deliberately pin documented limitations (a score jump of about 0.05 at an exact
+octave in `score_smooth`; the familiarity step of about 0.8 at the detection tolerance, D-915) so that fixing them later forces the documentation to be updated.

@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
+import hashlib
+
 import numpy as np
 
 from .checkpoint import Checkpoint
@@ -43,6 +45,10 @@ def sample_next(energy_fn: Callable, candidates_cents, target: float, sigma: flo
     vals = np.asarray(energy_fn(cands), dtype=float)
     if vals.shape != cands.shape:
         raise ValueError("energy_fn must return one value per candidate")
+    if log_prior is not None:
+        lp = np.asarray(log_prior, dtype=float)
+        if np.isnan(lp).any() or np.isposinf(lp).any():
+            raise ValueError("log_prior must not contain NaN or +inf (use -inf to exclude a candidate)")
     lw = _log_weights(np.where(np.isfinite(vals), vals, np.inf), target, sigma, log_prior)
     excl = np.asarray(list(exclude) if not isinstance(exclude, np.ndarray) else exclude, dtype=float)
     if excl.size:
@@ -69,7 +75,9 @@ def generate_stream(energy_for_state: Callable, candidates_cents, n_steps: int, 
                     min_separation_cents: float = 0.0, tolerance: float = 0.05,
                     novelty_weight: float = 0.0, novelty_memory: int = 8, novelty_width_cents: float = 25.0,
                     voice_leading_weight: float = 0.0, voice_leading_scale_cents: float = 200.0,
-                    post_step: Callable | None = None, post_step_tag: str | None = None) -> StreamResult:
+                    post_step: Callable | None = None, post_step_tag: str | None = None,
+                    prior_fn: Callable | None = None, prior_tag: str | None = None,
+                    energy_tag: str | None = None) -> StreamResult:
     """Generate n_steps notes, each chosen so that the consonance of the sounding notes stays near `target`.
 
     window: size of the sliding sonority. The chosen note is scored together with the last `window - 1` notes
@@ -78,9 +86,15 @@ def generate_stream(energy_for_state: Callable, candidates_cents, n_steps: int, 
     novelty_width_cents, among the last `novelty_memory` notes) to fight repetitive output (mode collapse).
     voice_leading_weight: >0 adds log-prior -w * |p - previous note| / voice_leading_scale_cents, so successive notes
     move by small intervals (the previous note is the last generated note, or the last `start` note at the first step).
+    prior_fn: optional callable (state_tuple, history_tuple, candidates) -> log-prior array added to the candidate
+    weights; `state` is the sliding window (last window-1 notes) and `history` all notes so far, start included. It
+    must be deterministic. `prior_tag` must describe it (part of the checkpoint configuration).
     post_step: optional callable (state_tuple, cents, rng) -> cents applied to each chosen note before it is kept
     (for example Langevin refinement onto the level set). `post_step_tag` must describe it, because it is part of the
     checkpoint configuration; a post_step without a tag is refused. It must draw randomness only from `rng`.
+    energy_tag: optional string identifying the energy function (model, timbre, reference pitch ...). It is part of the
+    checkpoint configuration, so a checkpoint written under one model is refused under another. The candidates are
+    fingerprinted by a SHA-256 of their bytes, so a reordered or altered candidate set is refused too.
     Resumable: with a Checkpoint, state (step, notes, RNG state, config) is saved every `checkpoint_every` steps and on
     interruption, and an identical call resumes bit-identically."""
     cands = np.asarray(candidates_cents, dtype=float)
@@ -88,14 +102,21 @@ def generate_stream(energy_for_state: Callable, candidates_cents, n_steps: int, 
         raise ValueError("voice_leading_weight must be finite and >= 0")
     if not (np.isfinite(voice_leading_scale_cents) and voice_leading_scale_cents > 0):
         raise ValueError("voice_leading_scale_cents must be finite and > 0")
+    if prior_fn is not None and not prior_tag:
+        raise ValueError("prior_fn needs a prior_tag describing it (it is part of the checkpoint configuration)")
     if post_step is not None and not post_step_tag:
         raise ValueError("post_step needs a post_step_tag describing it (it is part of the checkpoint configuration)")
     config = {"n_steps": n_steps, "target": target, "sigma": sigma, "rng_seed": rng_seed, "start": [float(x) for x in start],
-              "window": window, "min_sep": min_separation_cents, "nov": [novelty_weight, novelty_memory, novelty_width_cents], "n_cand": int(cands.size), "cand_sum": float(cands.sum())}
+              "window": window, "min_sep": min_separation_cents, "nov": [novelty_weight, novelty_memory, novelty_width_cents], "n_cand": int(cands.size), "cand_sum": float(cands.sum()),
+              "cand_sha": hashlib.sha256(np.ascontiguousarray(cands).tobytes()).hexdigest()}
     if voice_leading_weight > 0:
         config["vl"] = [voice_leading_weight, voice_leading_scale_cents]       # absent when off: old checkpoints stay valid
     if post_step is not None:
         config["post"] = post_step_tag
+    if prior_fn is not None:
+        config["prior"] = prior_tag
+    if energy_tag is not None:
+        config["energy"] = energy_tag
     rng = np.random.default_rng(rng_seed)
     notes: list = []
     step = 0
@@ -133,6 +154,11 @@ def generate_stream(energy_for_state: Callable, candidates_cents, n_steps: int, 
             if history:
                 vl = voice_leading_log_prior(cands, history[-1], voice_leading_weight, voice_leading_scale_cents)
                 prior = vl if prior is None else prior + vl
+        if prior_fn is not None:
+            extra = np.asarray(prior_fn(tuple(state), tuple([float(x) for x in start] + notes), cands), dtype=float)
+            if extra.shape != cands.shape:
+                raise ValueError("prior_fn must return one value per candidate")
+            prior = extra if prior is None else prior + extra
         res = sample_next(energy_for_state(tuple(state)), cands, target, sigma, rng, exclude=excl, tolerance=tolerance,
                           log_prior=prior)
         cents = res.cents

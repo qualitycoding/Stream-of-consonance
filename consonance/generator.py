@@ -7,6 +7,7 @@ import numpy as np
 from .composite import CompositeModel, ValidityWarning  # noqa: F401  (re-exported for filters)
 from .pitchset import PitchMode, candidate_cents, describe
 from .refine import mala, project_to_level_set
+from .spectral import spectral_distance_with_candidates
 from .sampler import generate_stream
 from .timbre import Timbre, harmonic_timbre
 
@@ -33,22 +34,27 @@ class ToneStreamGenerator:
     novelty_weight: float = 1.5
     voice_leading_weight: float = 0.0          # >0 favours small leaps between successive notes (nats per leap_scale)
     voice_leading_scale_cents: float = 200.0
+    spectral_weight: float = 0.0               # >0 favours candidates that keep the pitch-class spectrum close to the previous sonority
     refine: str = "none"                       # "none" | "project" | "mala": continuous refinement of each chosen note (free mode only)
     refine_tol: float = 0.01                   # project: stop when |C - target| <= tol (smooth score)
     refine_max_step: float = 20.0              # project: largest move per iteration, cents
     refine_mala_steps: int = 20                # mala: chain length per note
     refine_h: float = 2.0                      # mala: step scale, cents
     familiarity_mode: str = "drop"
+    familiarity_tolerance_cents: float = 20.0  # 12-TET detection window of the familiarity step (D-915); smaller = less jagged
     warn_validity: bool = True   # emit ValidityWarning when the setup is outside the model's fitted domain
 
     def __post_init__(self):
         self.pitch_mode = PitchMode.coerce(self.pitch_mode)
-        self.model = CompositeModel(self.timbre, familiarity_mode=self.familiarity_mode)
+        self.model = CompositeModel(self.timbre, familiarity_mode=self.familiarity_mode,
+                                    familiarity_tolerance_cents=self.familiarity_tolerance_cents)
         self.candidates = candidate_cents(self.pitch_mode, self.low_cents, self.high_cents, edo=self.edo,
                                           resolution_cents=self.resolution_cents, offset_cents=self.offset_cents,
                                           snap_to=self.snap_to)
         if self.candidates.size == 0:
             raise ValueError("no candidate pitches in the requested range")
+        if not (np.isfinite(self.spectral_weight) and self.spectral_weight >= 0):
+            raise ValueError("spectral_weight must be finite and >= 0")
         if self.refine not in ("none", "project", "mala"):
             raise ValueError("refine must be 'none', 'project' or 'mala'")
         if self.refine != "none" and self.familiarity_mode != "off":
@@ -100,6 +106,23 @@ class ToneStreamGenerator:
                    free=free, bounds=bounds, min_separation=self.min_separation_cents)
         return float(res.samples[-1, -1])
 
+    def _spectral_prior(self, state, history, cands):
+        """-spectral_weight * distance(previous sonority, state + candidate); sonorities are the last `window` notes."""
+        if not history:
+            return np.zeros(len(cands))
+        prev = list(history)[-self.window:]
+        return -self.spectral_weight * spectral_distance_with_candidates(prev, list(state), cands, self.timbre)
+
+    def _energy_tag(self) -> str:
+        """Identity of everything that defines the energy function; part of the checkpoint configuration."""
+        import hashlib
+        import json
+        m = self.model
+        spec = {"ratios": [float(x) for x in self.timbre.ratios], "amps": [float(x) for x in self.timbre.amps],
+                "ref_hz": self.ref_hz, "mode": m.familiarity_mode, "tol": m.familiarity_tolerance_cents,
+                "max_hz": m.max_hz, "snap": m.snap_partials, "weights": sorted(vars(m.weights).items())}
+        return "E:" + hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:16]
+
     def _post_step_for(self, target: float):
         if self.refine == "none":
             return None, None
@@ -110,6 +133,12 @@ class ToneStreamGenerator:
     def generate(self, target: float, n_steps: int = 24, seed: int = 0, start=(0.0,), checkpoint=None,
                  checkpoint_every: int = 5, max_steps_this_run: int | None = None, tolerance: float = 0.25):
         """Returns (StreamResult, realised score after each note)."""
+        if self.refine != "none":
+            near = [(a, b) for i, a in enumerate(start) for b in list(start)[i + 1:]
+                    if abs(float(a) - float(b)) < self.min_separation_cents]
+            if near:
+                raise ValueError(f"start notes {near[0]} are closer than min_separation_cents="
+                                 f"{self.min_separation_cents}; refinement cannot keep them apart")
         post_step, post_tag = self._post_step_for(target)
         res = generate_stream(self._energy_for_state, self.candidates, n_steps, target, self.sigma, seed,
                               start=start, checkpoint=checkpoint, checkpoint_every=checkpoint_every,
@@ -118,7 +147,9 @@ class ToneStreamGenerator:
                               novelty_weight=self.novelty_weight,
                               voice_leading_weight=self.voice_leading_weight,
                               voice_leading_scale_cents=self.voice_leading_scale_cents,
-                              post_step=post_step, post_step_tag=post_tag)
+                              post_step=post_step, post_step_tag=post_tag, energy_tag=self._energy_tag(),
+                              prior_fn=self._spectral_prior if self.spectral_weight > 0 else None,
+                              prior_tag=f"spectral:{self.spectral_weight}:{self.window}" if self.spectral_weight > 0 else None)
         state, scores = [float(x) for x in start], []
         for n in res.notes:
             state = (state + [n])[-self.window:]

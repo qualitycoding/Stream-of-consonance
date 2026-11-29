@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import os
+import tempfile
 
 SCHEMA_VERSION = 1
 
@@ -29,9 +30,10 @@ class Checkpoint:
     def save(self, state: dict) -> None:
         data = dict(state)
         data["schema_version"] = SCHEMA_VERSION
-        tmp = self.path + ".tmp"
+        directory = os.path.dirname(os.path.abspath(self.path))
+        fd, tmp = tempfile.mkstemp(prefix=os.path.basename(self.path) + ".", suffix=".tmp", dir=directory)   # unique, O_EXCL
         try:
-            with open(tmp, "w") as fh:
+            with os.fdopen(fd, "w") as fh:
                 json.dump(data, fh)
                 fh.flush()
                 os.fsync(fh.fileno())
@@ -39,10 +41,8 @@ class Checkpoint:
                 try:
                     self._read(self.path)
                     rotate = True
-                except CheckpointVersionError:
-                    rotate = True
-                except ValueError:                  # corrupt current file: never let it overwrite a good backup
-                    rotate = False
+                except (ValueError, CheckpointVersionError):   # corrupt or unsupported-schema current file: never let it
+                    rotate = False                             # overwrite a good backup
                 if rotate:
                     os.replace(self.path, self.bak)
             os.replace(tmp, self.path)

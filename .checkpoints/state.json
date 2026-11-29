@@ -9,15 +9,18 @@
   "phase4",
   "implementation:S0-S10"
  ],
- "gate": "pending: Opus review not performed (tier set to Opus by the owner, D-911)",
+ "gate": "Opus review performed 2026-11-29: accept with conditions; conditions met (reviews/OPUS_REVIEW.md, D-915)",
  "tests": {
-  "total": 111,
-  "passed": 111,
-  "frozen": 84,
+  "total": 220,
+  "passed": 220,
+  "frozen": 193,
   "frozen_manifests": [
    "tests/FROZEN.sha256",
    "tests/FROZEN-R2.sha256",
-   "tests/FROZEN-R3.sha256"
+   "tests/FROZEN-R3.sha256",
+   "tests/FROZEN-R4.sha256",
+   "tests/FROZEN-R5.sha256",
+   "tests/FROZEN-R6.sha256"
   ],
   "modified": false
  },
@@ -27,10 +30,7 @@
   "reason": "outstanding-issues pass"
  },
  "open_items": [
-  "golden-value validation vs R incon",
-  "listening test",
-  "Opus review gate",
-  "spectral-distance sequential term"
+  "listening test"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",

@@ -44,13 +44,16 @@ class Weights:
 
 class CompositeModel:
     def __init__(self, timbre: Timbre, weights: Weights | None = None, familiarity_mode: str = "drop",
-                 max_hz: float = 20000.0):
+                 max_hz: float = 20000.0, snap_partials: bool = False,
+                 familiarity_tolerance_cents: float = fam.TOLERANCE_CENTS):
         if familiarity_mode not in ("drop", "strict", "off"):
             raise ValueError("familiarity_mode must be 'drop', 'strict' or 'off'")
         self.timbre = timbre
         self.weights = weights if weights is not None else Weights()
         self.familiarity_mode = familiarity_mode
         self.max_hz = max_hz
+        self.familiarity_tolerance_cents = float(familiarity_tolerance_cents)   # 12-TET detection window (a step, see familiarity.py)
+        self.snap_partials = snap_partials          # True reproduces hrep exactly (partials rounded to whole cents)
 
     # -- guards ---------------------------------------------------------------------------------------------
     def validity_notes(self, *, twelve_tet_only: bool = True) -> list:
@@ -88,7 +91,7 @@ class CompositeModel:
     def _fam(self, cents_abs):
         if self.familiarity_mode == "off":        # never look up the corpus: the score is smooth in the pitches
             return None
-        v = fam.familiarity_from_cents(cents_abs)
+        v = fam.familiarity_from_cents(cents_abs, self.familiarity_tolerance_cents)
         if v is None and self.familiarity_mode == "strict":
             raise UnsupportedTuningError("chord is not 12-TET; familiarity undefined (use familiarity_mode='drop')")
         return v
@@ -100,7 +103,7 @@ class CompositeModel:
         cents = 1200.0 * np.log2(f / REF_HZ)
         return {
             "interference": float(dissonance_from_partials(F, A, "hutchinson")[0]),
-            "harmonicity": harmonicity(cents, self.timbre),
+            "harmonicity": harmonicity(cents, self.timbre, snap_partials=self.snap_partials),
             "familiarity": self._fam(cents),
             "n_notes": int(f.size),
         }
@@ -116,8 +119,10 @@ class CompositeModel:
 
     def score_smooth(self, freqs_hz) -> float:
         """Composite score without the corpus-familiarity step function: the familiarity term is replaced by its
-        neutral constant for every chord. Continuous in the pitches (piecewise smooth), so it has usable gradients for
-        `refine`. It equals `score` for any chord that `score` treats as non-12-TET, and always equals it when
+        neutral constant for every chord. Piecewise smooth in the pitches, so it has usable gradients for `refine`, but
+        not continuous everywhere: where two notes share a pitch class exactly (an octave, say) the harmonicity term
+        de-duplicates them and jumps by about 0.05, and merging coincident partials gives the roughness a smaller jump
+        (D-915). It equals `score` for any chord that `score` treats as non-12-TET, and always equals it when
         familiarity_mode='off'; near 12-TET chords the two otherwise differ by
         w_fam * (log P(chord type) - neutral log P)."""
         f = _validate(freqs_hz)
@@ -125,7 +130,7 @@ class CompositeModel:
         cents = 1200.0 * np.log2(f / REF_HZ)
         w = self.weights
         return float(w.intercept + w.interference * dissonance_from_partials(F, A, "hutchinson")[0]
-                     + w.harmonicity * harmonicity(cents, self.timbre) + w.familiarity * fam.neutral_log_prob()
+                     + w.harmonicity * harmonicity(cents, self.timbre, snap_partials=self.snap_partials) + w.familiarity * fam.neutral_log_prob()
                      + w.n_notes * f.size)
 
     # -- vectorised: score held ∪ {candidate} for every candidate --------------------------------------------
@@ -142,12 +147,15 @@ class CompositeModel:
         rough = dissonance_from_partials(F, A, "hutchinson")
         held_c = 1200.0 * np.log2(held / REF_HZ) if held.size else np.empty(0)
         cand_c = 1200.0 * np.log2(cand / REF_HZ)
-        har = harmonicity_with_candidates(held_c, cand_c, self.timbre)
-        famv = np.empty(n)
-        held_list = held_c.tolist()
-        for i in range(n):
-            v = self._fam(held_list + [cand_c[i]])
-            famv[i] = v if v is not None else fam.neutral_log_prob()
+        har = harmonicity_with_candidates(held_c, cand_c, self.timbre, snap_partials=self.snap_partials)
+        if self.familiarity_mode == "off":              # no corpus lookup: skip the per-candidate Python loop
+            famv = np.full(n, fam.neutral_log_prob())
+        else:
+            famv = np.empty(n)
+            held_list = held_c.tolist()
+            for i in range(n):
+                v = self._fam(held_list + [cand_c[i]])
+                famv[i] = v if v is not None else fam.neutral_log_prob()
         w = self.weights
         return (w.intercept + w.interference * rough + w.harmonicity * har + w.familiarity * famv
                 + w.n_notes * (held.size + 1))

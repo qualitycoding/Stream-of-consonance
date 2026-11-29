@@ -30,15 +30,17 @@ def chord_type_id(rel_pcs) -> int:
     return 1 + sum(2 ** (11 - j) for j in rel_pcs if j >= 1)
 
 
-def chord_type_from_cents(cents_abs) -> frozenset | None:
-    """Bass-relative 12-TET pitch-class set, or None if any interval is > TOLERANCE_CENTS from equal temperament."""
+def chord_type_from_cents(cents_abs, tolerance_cents: float = TOLERANCE_CENTS) -> frozenset | None:
+    """Bass-relative 12-TET pitch-class set, or None if any interval is > tolerance_cents from equal temperament.
+    The default tolerance (20 cents) is this package's own choice; the R reference returns NA for non-integer pitches.
+    The detection is a step: a chord just inside the tolerance gets its corpus probability, one just outside the neutral value."""
     c = [float(x) for x in cents_abs]
     lo = min(c)
     pcs = set()
     for x in c:
         rel = x - lo
         r = round(rel / 100.0)
-        if abs(rel - 100.0 * r) > TOLERANCE_CENTS:
+        if abs(rel - 100.0 * r) > tolerance_cents:
             return None
         pcs.add(int(r) % 12)
     pcs.add(0)
@@ -49,6 +51,6 @@ def log_prob_of_type(chord_type: frozenset) -> float:
     return float(_table()[0][chord_type_id(chord_type) - 1])
 
 
-def familiarity_from_cents(cents_abs) -> float | None:
-    t = chord_type_from_cents(cents_abs)
+def familiarity_from_cents(cents_abs, tolerance_cents: float = TOLERANCE_CENTS) -> float | None:
+    t = chord_type_from_cents(cents_abs, tolerance_cents)
     return None if t is None else log_prob_of_type(t)

@@ -5,8 +5,9 @@ Two tools, both working on a vector of pitches in cents with an optional mask of
 * `project_to_level_set`: deterministic. Moves the free pitches by the minimum-norm step that brings C to the target
   (a damped Gauss-Newton step on the residual C - c*), with backtracking, bounds and a minimum pitch separation.
 * `mala`: stochastic. Metropolis-adjusted Langevin sampling of pi(x) ∝ exp(-(C(x)-c*)^2 / (2 sigma^2)) over the free
-  pitches, so it targets exactly the distribution the discrete sampler approximates on a grid, but with continuous
-  pitches. The Metropolis correction uses the true C, so finite-difference gradients only affect efficiency, never
+  pitches. This is the same energy as the discrete sampler's, on continuous pitches, but without the discrete sampler's
+  priors (novelty, voice leading, spectral): inside `ToneStreamGenerator` the chain starts from the discrete draw and runs
+  a few steps, so the emitted note follows neither distribution exactly. The Metropolis correction uses the true C, so finite-difference gradients only affect efficiency, never
   correctness.
 
 Gradients are central finite differences. C must be reasonably smooth: use `CompositeModel.score_smooth`, which leaves

@@ -2,7 +2,7 @@
 
 Closes the gap recorded in PLAN.md (risk R7: "diversity metric threshold unspecified"). Written retrospectively,
 after S7 was implemented; that ordering departs from the plan and is recorded in `DEVIATIONS.md` (D-910).
-Review status: same-author only. The plan's approval of this note (now an Opus review, D-911) has not happened.
+Review status: the Opus review (reviews/OPUS_REVIEW.md, D-915) read this note and found the thresholds used outside their derivation setting; caveats added where that happens. It did not independently re-derive the thresholds.
 
 ## Metrics
 Over one stream of N generated notes, with pitch classes binned to quarter tones (24 bins of 50 cents):
@@ -18,15 +18,16 @@ Implemented in `consonance/diversity.py`; `scripts/calibration_report.py` uses t
 A stream of at least 20 notes is **collapsed** if `distinct_pcs < 8` or `max_pc_share > 0.35`.
 Shorter streams are never judged.
 
-Basis (calibration run, window 4, novelty weight 1.5, 30 notes, 3 seeds, 5-cent grid):
+Basis (calibration run, re-measured on 2026-11-29 after the incon-parity fixes (D-913); window 4, novelty weight 1.5, 30 notes, 3 seeds, 5-cent grid):
 
 | target c* | distinct pcs | max share | collapsed |
 |---|---|---|---|
-| 0.4 to 1.6 | 15.3 to 20.0 | 10% to 14% | 0% |
-| 2.0 | 13.0 | 17% | 0% |
-| 2.4 | 4.3 | 43% | 100% |
+| 0.4 to 1.6 | 15.3 to 20.0 | 9% to 16% | 0% |
+| 2.0 | 13.0 | 14% | 0% |
+| 2.4 | 5.7 | 38% | 100% |
 
-The thresholds sit in the gap between the worst healthy row (13 pcs, 17%) and the collapsed row (4.3 pcs, 43%).
+The thresholds sit in the gap between the worst healthy row (13 pcs, 16%) and the collapsed row (5.7 pcs, 38%). The share threshold is close to the collapsed row.
+The share threshold was chosen after seeing that data (D-910). The first probe that motivated the note (error 0.079 to 0.135) is not backed by a stored artefact.
 They are provisional: three seeds and one configuration cannot show where the boundary lies inside the gap.
 Re-derive them if the window, timbre, grid or novelty weight changes.
 
@@ -42,11 +43,19 @@ added to the candidate weights through the sampler's existing `log_prior` path, 
 frozen tests is untouched and `w = 0` reproduces the earlier streams exactly. Measured (free mode, 10-cent grid, three
 seeds, 20 notes, `docs/VOICE_LEADING_REFINEMENT.md`): mean leap falls from about 820 to 200 cents at `w = 1` and 140
 at `w = 2` for target 0.8, and from about 920 to 360 and 310 for target 1.6, with no collapsed streams. At `w = 1`
-realised-score error is essentially unchanged (0.079 to 0.073 and 0.076 to 0.078). At `w = 2` it rises somewhat at
+realised-score error is essentially unchanged (0.079 to 0.073 and 0.076 to 0.080). At `w = 2` it rises somewhat at
 target 1.6 (0.076 to 0.114) and distinct pitch classes fall from 15.7 to 12.7. Default stays `w = 0`; about 1 is a
 sensible choice when smooth melodic motion matters. Three seeds and one configuration, so these are indications.
 
-**Spectral distance between successive sonorities: not implemented.** Only the melodic-leap term exists.
+**Spectral distance between successive sonorities: implemented** (`consonance/spectral.py`, `spectral_weight`). The distance is
+1 minus the cosine similarity of the smoothed pitch-class spectra of the previous sonority (last `window` notes) and the new
+one, so it is 0 when the pitch-class sets coincide, whatever the octaves. The prior is `-spectral_weight * distance`. It
+complements voice leading: an octave jump is a large leap with zero spectral distance. Measured in `docs/SPECTRAL_DISTANCE.md`
+(free mode, 3 seeds, 24 notes, window 3): weight 10 lowers the mean distance from about 0.29 to 0.23 and weight 20 to about 0.11,
+with accuracy unchanged and distinct pitch classes falling from 17 to 9 to 11. **Weights of 40 and above collapse the stream**
+(distance near 0, 3 distinct pitch classes, 100% collapsed): continuity beats variety. Default 0; useful range roughly 5 to 20,
+and it needs watching with the collapse check. The sampler gains a generic `prior_fn` hook (with a checkpointed `prior_tag`) for
+terms like this one.
 
 ## Langevin refinement
 **Implemented** in `consonance/refine.py`, for free pitch mode only (it moves notes off any grid):
