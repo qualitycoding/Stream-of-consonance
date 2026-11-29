@@ -1,5 +1,5 @@
 # Implementation report — gen-20260919T204010Z-consonance-inverse
-Result: all 42 frozen tests pass (plus 17 later tests for the pitch-mode switch, 59 total) (0 skipped, 0 modified; `sha256sum -c tests/FROZEN.sha256` OK). Not pushed to GitHub (no access) — see hand-off files.
+Result: 77 tests pass (see the update at the end for the counts by file). The original 42 frozen tests are unmodified (`sha256sum -c tests/FROZEN.sha256` OK). Pushed to `qualitycoding/Stream-of-consonance` main; see the update at the end for the state on 2026-11-29.
 
 ## Steps executed
 | Step | Status | Notes |
@@ -26,5 +26,23 @@ Result: all 42 frozen tests pass (plus 17 later tests for the pitch-mode switch,
 6. `familiarity_mode='drop'` substitutes the corpus mean log-probability (-2.34), not zero, to keep scores on the same scale; microtonal scores are therefore approximate. Perceptual validity outside 12-TET/harmonic timbres is unmeasured (risk R1).
 7. Chord size effect disabled by default (incon does the same); enable via `Weights(n_notes=0.422267698605598)`.
 8. Performance: 1200-candidate step with 6 held notes ≈ 0.45 s (budget 2 s) — fine offline, too slow for an audio thread; precompute or run off-thread.
-9. **Pitch-mode switch added after the freeze.** `ToneStreamGenerator(pitch_mode="standard"|"free")`; standard = equal temperament (`edo` configurable), free = 1-cent grid or a `snap_to` JI lattice. The frozen suite does not cover it, so its 7 new tests sit outside the manifest; under the protocol's rules a new generation/freeze cycle would be needed to make them frozen requirements. Accuracy by mode is in docs/PITCH_MODES.md (within ±0.25 of target: 93-99% standard 12-TET, 89-100% free, 89-100% JI lattice; all modes drift ~0.05-0.13 below target at high c*).
+9. **Pitch-mode switch added after the freeze.** `ToneStreamGenerator(pitch_mode="standard"|"free")`; standard = equal temperament (`edo` configurable), free = 1-cent grid or a `snap_to` JI lattice. The frozen suite does not cover it, so its tests sit outside the manifest; under the protocol's rules a new generation/freeze cycle would be needed to make them frozen requirements. Accuracy by mode is in docs/PITCH_MODES.md (within ±0.25 of target: 93-99% standard 12-TET, 89-100% free, 89-100% JI lattice; all modes drift ~0.05-0.13 below target at high c*).
 10. Pre-mortem was authored at Sonnet tier; the required higher-tier review has not happened.
+
+## Update 2026-11-29 (outstanding-issues pass)
+Counts below come from `pytest --collect-only -q` per file in the same run.
+
+| Area | Count |
+|---|---|
+| Original frozen tranche (`FROZEN.sha256`): interference 11, harmonicity 8, sampler 7, composite 6, stream and checkpoint 6, chord MH and level set 2, operational 2 | 42 |
+| Frozen regression tranche R2 (`FROZEN-R2.sha256`): `test_regressions.py` | 8 |
+| Not frozen: pitch mode 7, pitch grid 10, validity 6, diversity 4 | 27 |
+| Total | 77 |
+
+Fixed: finding 1 now has frozen regression tests (window semantics, checkpoint rotation), shown to fail when each bug is
+reintroduced. `pip install .` works (`packages = ["consonance"]`); the duplicate `pitchgrid.py` is merged into `pitchset.py`;
+CI runs the frozen-hash check before pytest; a `ValidityWarning` flags out-of-domain setups; `docs/S6_DIVERSITY_DESIGN.md`
+fixes numeric diversity thresholds (written after S7, deviation D-910, provisional).
+
+Still open: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin refinement;
+sequential terms (design sketch only); the Mythos/Fable review gate.

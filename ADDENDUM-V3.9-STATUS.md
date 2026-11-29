@@ -23,5 +23,5 @@
 
 All applicable steps pass. Honest substitutions recorded in `DEVIATIONS.md`
 (D-905 CI-venue substitution, D-906 review substitution). G-003 learning-store
-push pending sign-off; verifier `v39_addendum_verify.py final` exit 0 for
+push was pending at the time and has since been signed off and done (see `GATE-G-003.md`); verifier `v39_addendum_verify.py final` exit 0 for
 planning root(s): plan.

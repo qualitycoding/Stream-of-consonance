@@ -11,21 +11,26 @@
  ],
  "gate": "pending: Mythos/Fable review not performed",
  "tests": {
-  "total": 42,
-  "passed": 42,
-  "frozen_manifest": "tests/FROZEN.sha256",
+  "total": 77,
+  "passed": 77,
+  "frozen": 50,
+  "frozen_manifests": [
+   "tests/FROZEN.sha256",
+   "tests/FROZEN-R2.sha256"
+  ],
   "modified": false
  },
  "phase5": {
   "commit_local": true,
-  "pushed": false,
-  "reason": "no GitHub access; hand-off via bundle + tarball"
+  "pushed": "branch fix/outstanding-20261129 pushed; PR #1",
+  "reason": "outstanding-issues pass"
  },
  "open_items": [
   "golden-value validation vs R incon",
   "listening test",
-  "regression test for window semantics (needs new freeze)",
-  "Langevin refinement"
+  "Langevin refinement",
+  "sequential terms (design sketch only)",
+  "Mythos/Fable review gate"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",
@@ -40,7 +45,8 @@
   "audited_commit": "9c8e5e10f467d695c31914034f4b6c4e265a6179"
  },
  "artifacts": {
-  "ADDENDUM-V3.9-STATUS.md": "written"
+  "ADDENDUM-V3.9-STATUS.md": "written",
+  "GATE-G-003.md": "signed off and pushed"
  },
  "lesson_store": "qualitycoding/Lessons",
  "knowledge_store": "qualitycoding/knowledge"

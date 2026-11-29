@@ -27,3 +27,4 @@ altered; no external action taken.
 
 G-003: lesson/knowledge store pushes requested to `qualitycoding/Lessons` and
 `qualitycoding/knowledge`; **do-not-push** until sign-off (bundle fallback).
+Update: signed off and pushed afterwards (`Lessons` `e937197`, `knowledge` `16e9227`); see `GATE-G-003.md`.

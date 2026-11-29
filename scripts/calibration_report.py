@@ -5,6 +5,7 @@ import json, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from consonance.composite import CompositeModel
+from consonance.diversity import diversity_metrics, is_collapsed
 from consonance.sampler import generate_stream
 from consonance.timbre import harmonic_timbre
 
@@ -22,7 +23,7 @@ def run(out_dir):
     efs = lambda state: (lambda c: model.score_with_candidates(hz(list(state)), hz(c)))
     rows, t0 = [], time.time()
     for tgt in TARGETS:
-        errs, reached, pcs, top = [], [], [], []
+        errs, reached, pcs, top, collapsed = [], [], [], [], []
         for seed in SEEDS:
             r = generate_stream(efs, CANDS, N_STEPS, tgt, SIGMA, seed, start=(0.0, 700.0), window=WINDOW,
                                 min_separation_cents=30.0, tolerance=TOL, novelty_weight=NOVELTY)
@@ -31,12 +32,12 @@ def run(out_dir):
                 state = (state + [n])[-WINDOW:]   # WINDOW notes sound together (matches generate_stream semantics)
                 s = model.score(hz(state))
                 errs.append(s - tgt); reached.append(abs(s - tgt) <= TOL)
-            pc = np.round(np.mod(np.array(r.notes), 1200.0) / 50.0).astype(int) % 24
-            pcs.append(len(set(pc.tolist()))); top.append(np.bincount(pc, minlength=24).max() / len(pc))
+            dm = diversity_metrics(r.notes)
+            pcs.append(dm["distinct_pcs"]); top.append(dm["max_pc_share"]); collapsed.append(is_collapsed(r.notes))
         e = np.array(errs)
         rows.append({"target": tgt, "mean_error": float(e.mean()), "std": float(e.std()), "mean_abs_error": float(np.abs(e).mean()),
                      "frac_within_tol": float(np.mean(reached)), "distinct_quarter_tone_pcs": float(np.mean(pcs)),
-                     "max_pc_share": float(np.mean(top))})
+                     "max_pc_share": float(np.mean(top)), "frac_collapsed_streams": float(np.mean(collapsed))})
         print(rows[-1], flush=True)
     rng = np.random.default_rng(0)
     att = {}
@@ -51,10 +52,10 @@ def run(out_dir):
     json.dump({"meta": meta, "attainable_random_search": att, "rows": rows}, open(os.path.join(out_dir, "calibration.json"), "w"), indent=1)
     md = ["# Calibration report (model-consonance, not perceptual)", "",
           f"Setup: {json.dumps(meta)}", "",
-          "| target c* | mean err | std | mean abs err | within ±%.2f | distinct pcs (quarter-tone bins, of 30 notes) | max pc share |" % TOL,
-          "|---|---|---|---|---|---|---|"]
+          "| target c* | mean err | std | mean abs err | within ±%.2f | distinct pcs (quarter-tone bins, of 30 notes) | max pc share | collapsed streams |" % TOL,
+          "|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        md.append(f"| {r['target']:.1f} | {r['mean_error']:+.3f} | {r['std']:.3f} | {r['mean_abs_error']:.3f} | {r['frac_within_tol']:.0%} | {r['distinct_quarter_tone_pcs']:.1f} | {r['max_pc_share']:.0%} |")
+        md.append(f"| {r['target']:.1f} | {r['mean_error']:+.3f} | {r['std']:.3f} | {r['mean_abs_error']:.3f} | {r['frac_within_tol']:.0%} | {r['distinct_quarter_tone_pcs']:.1f} | {r['max_pc_share']:.0%} | {r['frac_collapsed_streams']:.0%} |")
     md += ["", "Attainable model-consonance by sonority size (1500 random chords each, so extremes are underestimated):", "",
            "| notes | min | p5 | median | p95 | max |", "|---|---|---|---|---|---|"]
     for k, a in att.items():
