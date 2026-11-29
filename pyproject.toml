@@ -8,5 +8,8 @@ dependencies = ["numpy"]
 [project.optional-dependencies]
 dev = ["pytest", "rdata"]
 
+[tool.setuptools]
+packages = ["consonance"]
+
 [tool.setuptools.package-data]
 consonance = ["data/*.json"]
