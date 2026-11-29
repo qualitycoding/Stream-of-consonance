@@ -46,7 +46,15 @@ realised-score error is essentially unchanged (0.079 to 0.073 and 0.076 to 0.080
 target 1.6 (0.076 to 0.114) and distinct pitch classes fall from 15.7 to 12.7. Default stays `w = 0`; about 1 is a
 sensible choice when smooth melodic motion matters. Three seeds and one configuration, so these are indications.
 
-**Spectral distance between successive sonorities: not implemented.** Only the melodic-leap term exists.
+**Spectral distance between successive sonorities: implemented** (`consonance/spectral.py`, `spectral_weight`). The distance is
+1 minus the cosine similarity of the smoothed pitch-class spectra of the previous sonority (last `window` notes) and the new
+one, so it is 0 when the pitch-class sets coincide, whatever the octaves. The prior is `-spectral_weight * distance`. It
+complements voice leading: an octave jump is a large leap with zero spectral distance. Measured in `docs/SPECTRAL_DISTANCE.md`
+(free mode, 3 seeds, 24 notes, window 3): weight 10 lowers the mean distance from about 0.29 to 0.23 and weight 20 to about 0.11,
+with accuracy unchanged and distinct pitch classes falling from 17 to 9 to 11. **Weights of 40 and above collapse the stream**
+(distance near 0, 3 distinct pitch classes, 100% collapsed): continuity beats variety. Default 0; useful range roughly 5 to 20,
+and it needs watching with the collapse check. The sampler gains a generic `prior_fn` hook (with a checkpointed `prior_tag`) for
+terms like this one.
 
 ## Langevin refinement
 **Implemented** in `consonance/refine.py`, for free pitch mode only (it moves notes off any grid):

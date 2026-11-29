@@ -80,3 +80,9 @@ Both are fixed (D-913). The corpus term already matched to 1e-14. After the fix,
 composite to 3e-8. The default continuous mode keeps exact partial positions and stays within 0.008 (harmonicity) and 0.014 (composite)
 of R. Calibration tables were regenerated; the 2.4-target accuracy fell from 76% to 67%, other conclusions are unchanged.
 Test count after this update: 187 (160 frozen in four tranches, 27 not). Not covered by the golden set: non-harmonic timbres, other roll-offs, and chords above six notes.
+
+## Update 2026-11-29 (spectral-distance term)
+`consonance/spectral.py`, `ToneStreamGenerator(spectral_weight=...)` and a generic `prior_fn` hook in `generate_stream`. Frozen
+tranche R5 (13 tests). Test count: 200 (173 frozen in five tranches, 27 not). Measurements in `docs/SPECTRAL_DISTANCE.md`: weight 20
+roughly halves the distance between successive sonorities with accuracy unchanged; weights of 40 and above collapse the stream.
+The plan's S6 row is now fully implemented. Perceptual effect is untested.

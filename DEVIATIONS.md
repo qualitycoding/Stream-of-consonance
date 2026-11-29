@@ -38,3 +38,6 @@
    changes scores for chords with octave relations (up to 0.08), so the calibration tables were regenerated. The frozen tests
    were not contradicted (all still pass); they simply did not cover it. R was installed from apt, incon/hrep/abcR built from
    source, and two unused CRAN packages (`hht`, `numbers`) replaced by empty stand-ins because CRAN is unreachable here.
+10. **D-914 — spectral-distance term added (2026-11-29).** Test-first for the unit tests; generator thresholds from probes. It closes the last
+   unimplemented part of the plan's S6 row. Its useful range is narrow (collapse at weights of 40 and above), recorded in
+   `docs/SPECTRAL_DISTANCE.md`. No review has happened (reviewer: Opus, D-911).

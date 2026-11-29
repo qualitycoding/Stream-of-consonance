@@ -33,6 +33,7 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 92–100% o
 - `voice_leading_weight` (default 0; try 1; above 2 accuracy starts to suffer) favours small leaps between successive notes. `voice_leading_scale_cents` (200) sets the cost scale.
 - `refine="project"` (or `"mala"`) moves each newly chosen note off the grid onto the target consonance. It needs
   `pitch_mode="free"` and `familiarity_mode="off"`; see docs/S6_DIVERSITY_DESIGN.md and docs/VOICE_LEADING_REFINEMENT.md.
+- `spectral_weight` (default 0; useful range about 5 to 20, collapse at 40 and above) favours keeping the pitch-class content close to the previous sonority; see docs/SPECTRAL_DISTANCE.md.
 - Low level: `consonance.refine.project_to_level_set` and `consonance.refine.mala`.
 
 ## Setup
@@ -40,9 +41,9 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 92–100% o
 Needs Python 3.10 or later and `numpy`. Install with `pip install .` (add `[dev]` for the test tools), or run from the
 repository root with `pip install numpy pytest`.
 
-Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 187 tests. 160 are frozen: the original 42, listed in
+Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 200 tests. 173 are frozen: the original 42, listed in
 `tests/FROZEN.sha256`, 8 regression tests in `tests/FROZEN-R2.sha256`, 34 voice-leading and refinement tests in
-`tests/FROZEN-R3.sha256`, and 76 golden-value tests against R incon in `tests/FROZEN-R4.sha256`. The other 27 (pitch modes, validity warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
+`tests/FROZEN-R3.sha256`, and 76 golden-value tests against R incon in `tests/FROZEN-R4.sha256`, and 13 spectral-distance tests in `tests/FROZEN-R5.sha256`. The other 27 (pitch modes, validity warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
 Calibration: `python scripts/calibration_report.py docs` -> docs/CALIBRATION.md; `python scripts/compare_pitch_modes.py docs` -> docs/PITCH_MODES.md.
 Diversity thresholds for judging mode collapse: docs/S6_DIVERSITY_DESIGN.md.
 

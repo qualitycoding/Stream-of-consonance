@@ -7,6 +7,7 @@ import numpy as np
 from .composite import CompositeModel, ValidityWarning  # noqa: F401  (re-exported for filters)
 from .pitchset import PitchMode, candidate_cents, describe
 from .refine import mala, project_to_level_set
+from .spectral import spectral_distance_with_candidates
 from .sampler import generate_stream
 from .timbre import Timbre, harmonic_timbre
 
@@ -33,6 +34,7 @@ class ToneStreamGenerator:
     novelty_weight: float = 1.5
     voice_leading_weight: float = 0.0          # >0 favours small leaps between successive notes (nats per leap_scale)
     voice_leading_scale_cents: float = 200.0
+    spectral_weight: float = 0.0               # >0 favours candidates that keep the pitch-class spectrum close to the previous sonority
     refine: str = "none"                       # "none" | "project" | "mala": continuous refinement of each chosen note (free mode only)
     refine_tol: float = 0.01                   # project: stop when |C - target| <= tol (smooth score)
     refine_max_step: float = 20.0              # project: largest move per iteration, cents
@@ -49,6 +51,8 @@ class ToneStreamGenerator:
                                           snap_to=self.snap_to)
         if self.candidates.size == 0:
             raise ValueError("no candidate pitches in the requested range")
+        if not (np.isfinite(self.spectral_weight) and self.spectral_weight >= 0):
+            raise ValueError("spectral_weight must be finite and >= 0")
         if self.refine not in ("none", "project", "mala"):
             raise ValueError("refine must be 'none', 'project' or 'mala'")
         if self.refine != "none" and self.familiarity_mode != "off":
@@ -100,6 +104,13 @@ class ToneStreamGenerator:
                    free=free, bounds=bounds, min_separation=self.min_separation_cents)
         return float(res.samples[-1, -1])
 
+    def _spectral_prior(self, state, history, cands):
+        """-spectral_weight * distance(previous sonority, state + candidate); sonorities are the last `window` notes."""
+        if not history:
+            return np.zeros(len(cands))
+        prev = list(history)[-self.window:]
+        return -self.spectral_weight * spectral_distance_with_candidates(prev, list(state), cands, self.timbre)
+
     def _post_step_for(self, target: float):
         if self.refine == "none":
             return None, None
@@ -118,7 +129,9 @@ class ToneStreamGenerator:
                               novelty_weight=self.novelty_weight,
                               voice_leading_weight=self.voice_leading_weight,
                               voice_leading_scale_cents=self.voice_leading_scale_cents,
-                              post_step=post_step, post_step_tag=post_tag)
+                              post_step=post_step, post_step_tag=post_tag,
+                              prior_fn=self._spectral_prior if self.spectral_weight > 0 else None,
+                              prior_tag=f"spectral:{self.spectral_weight}:{self.window}" if self.spectral_weight > 0 else None)
         state, scores = [float(x) for x in start], []
         for n in res.notes:
             state = (state + [n])[-self.window:]

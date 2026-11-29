@@ -11,14 +11,15 @@
  ],
  "gate": "pending: Opus review not performed (tier set to Opus by the owner, D-911)",
  "tests": {
-  "total": 187,
-  "passed": 187,
-  "frozen": 160,
+  "total": 200,
+  "passed": 200,
+  "frozen": 173,
   "frozen_manifests": [
    "tests/FROZEN.sha256",
    "tests/FROZEN-R2.sha256",
    "tests/FROZEN-R3.sha256",
-   "tests/FROZEN-R4.sha256"
+   "tests/FROZEN-R4.sha256",
+   "tests/FROZEN-R5.sha256"
   ],
   "modified": false
  },
@@ -29,8 +30,7 @@
  },
  "open_items": [
   "listening test",
-  "Opus review gate",
-  "spectral-distance sequential term"
+  "Opus review gate"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",

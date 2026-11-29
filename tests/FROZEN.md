@@ -25,3 +25,8 @@ Gaussian test; ignoring minimum separation fails the separation test.
 real output of the R packages incon and hrep. The tests were written after the comparison had shown the two departures from
 the published model (see D-913), so they pin the fixed behaviour. Mutation checks: turning off partial merging fails 10 tests;
 turning off pitch-class de-duplication fails 9.
+
+## Tranche R5 (spectral distance, frozen 2026-11-29)
+`tests/test_spectral_distance.py` (hashes in `FROZEN-R5.sha256`). Unit tests were written first and failed (ImportError); the
+generator-level thresholds were set after probes (see the comments in the file). Mutation check: replacing the spectral prior by
+zeros fails the generator tests.
