@@ -17,3 +17,8 @@
 | S-ADD-100 | 1 | pass | see commits on `impl-v39-addendum-20261102` |
 | S-ADD-090 | 1 | pass | verifier exit 0 |
 | S-ADD-100 | 1 | pass | remote SHA verified |
+
+## Outstanding-issues pass (2026-11-29, branch `fix/outstanding-20261129`)
+Packaging fixed; `pitchgrid.py` merged into `pitchset.py`; frozen regression tranche R2 added; `ValidityWarning`;
+`consonance/diversity.py` and `docs/S6_DIVERSITY_DESIGN.md` (D-910); CI workflow (not yet run on GitHub); run-branch
+lessons and knowledge brought onto this branch; G-003 wording reconciled; README and report counts corrected.

@@ -31,16 +31,21 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 93–99% of
 
 ## Setup
 
-Needs Python 3.10 or later and `numpy`. Run everything from the repository root, with `pip install numpy pytest`.
-Installing the package with `pip install .` currently **fails**: the planning folders (`plan/`, `research/`,
-`premortem/`, `reviews/`) sit next to `consonance/`, so setuptools reports "multiple top-level packages". Fixing
-that needs a `packages = ["consonance"]` setting in `pyproject.toml`.
+Needs Python 3.10 or later and `numpy`. Install with `pip install .` (add `[dev]` for the test tools), or run from the
+repository root with `pip install numpy pytest`.
 
-Run tests: `sh scripts/verify_frozen.sh && python -m pytest` (59 tests; `tests/` is FROZEN, see tests/FROZEN.md).
+Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 77 tests. 50 are frozen: the original 42, listed in
+`tests/FROZEN.sha256`, and 8 regression tests, listed in `tests/FROZEN-R2.sha256`. The other 27 (pitch modes, validity
+warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
 Calibration: `python scripts/calibration_report.py docs` -> docs/CALIBRATION.md; `python scripts/compare_pitch_modes.py docs` -> docs/PITCH_MODES.md.
+Diversity thresholds for judging mode collapse: docs/S6_DIVERSITY_DESIGN.md.
+
+Outside the model's fitted domain (inharmonic or non-default timbres, non-12-TET pitches) the generator emits a
+`ValidityWarning`; scores there are an extrapolation. Pass `warn_validity=False` to silence it, and read
+`generator.validity_notes` for the reasons.
 
 **Scale:** score = the published regression output (about -0.7 to 3.1; higher = more consonant). It is *model*-consonance
 fitted to Western listeners' ratings of 12-TET chords, not a guarantee of perceived consonance for other tunings or
 timbres (see IMPLEMENTATION_REPORT.md, docs/LISTENING_PROTOCOL.md). Attribution: NOTICE.
 
-License: Apache-2.0 (see LICENSE). Third-party attribution for the incon/hrep formulas and Billboard chord counts (MIT): NOTICE.
+Licence: Apache-2.0 (see LICENSE). Third-party attribution for the incon/hrep formulas and Billboard chord counts (MIT): NOTICE.

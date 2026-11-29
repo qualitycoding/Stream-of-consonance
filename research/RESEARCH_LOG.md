@@ -9,7 +9,7 @@ R1 [VERIFIED] Harrison & Pearce (2020). Simultaneous consonance in music percept
   - Familiarity: chord-type counts from Billboard corpus (Burgoyne 2011) -> defined on 12-tone chord types only.
   - Symbolic models generally beat audio-analysis models on their data; other datasets are small (trend-level evidence only).
   - Interference: consonance falls at low registers for the same ratio (pitch-height effect); inharmonic spectra shift consonance minima (Sethares 2005).
-  - Software: R package `incon` (+ dycon, har18 sub-packages named in Table 2). License/URL of package NOT retrieved [UNVERIFIED].
+  - Software: R package `incon` (+ dycon, har18 sub-packages named in Table 2). Licence/URL of package NOT retrieved [UNVERIFIED].
 R2 [VERIFIED] Harrison & Pearce (2018). An energy-based generative sequence model for testing sensory theories of Western harmony. ISMIR 2018. https://arxiv.org/abs/1807.00790 ; https://www.marcus-pearce.com/assets/papers/HarrisonPearce2018b.pdf
   - Exponential-family energy-based generative model of chord sequences from continuous features (harmonicity; spectral distance; voice-leading distance).
 R3 [VERIFIED] Analysis scripts: https://github.com/pmcharrison/inconPaper (R; Essentia 2.1, MIRtoolbox 1.6.1 used).
@@ -34,4 +34,4 @@ Primary source read: MIT-licensed R package `incon` v0.5.0 (https://github.com/p
 - Composite coefficients VERIFIED (har_19_composite_coef): intercept 0.628434666589357; chord_size 0.422267698605598 (disabled by default in incon); hutch roughness -1.62001025973261; har_18 harmonicity 1.77992362857478; corpus dissonance (-log P) -0.0892234643584134. Defaults num_harmonics=11, roll_off=1.
 - Familiarity data VERIFIED: popular_1_pc_chord_type (2048 chord types, McGill Billboard; total count 74,093; add-one smoothing). Encoding: id = 1 + sum 2^(11-j) over non-bass pitch classes j (decode_pc_chord_type).
 - R8 (Glasberg-Moore ERB) remains a definitional constant inside test_interference.py only; it did not contradict the Sethares peak (27 Hz at 500 Hz, inside 5%-60% of ERB).
-- incon license: MIT (R1 caveat closed). No frozen test was contradicted by S0 findings.
+- incon licence: MIT (R1 caveat closed). No frozen test was contradicted by S0 findings.

@@ -16,8 +16,9 @@
    first CI run; no unrun check is reported as passed.
 4. **No fresh-context reviewer (D-906).** Cold read and adversarial review
    recorded as same-author substitutions with High risk, per S-ADD-090.
-5. **Learning-store push deferred.** G-003 destinations requested; pushes
-   await sign-off (do-not-push until then).
+5. **Learning-store push deferred (superseded).** The v3.9 round left G-003 pending. It was signed off afterwards:
+   lessons went to `qualitycoding/Lessons` (`e937197`) and knowledge to `qualitycoding/knowledge` (`16e9227`); see
+   `GATE-G-003.md`. A twelfth lesson (British English) was added on 2026-11-29 and is not yet in the `Lessons` repository.
 
 6. **D-910 — S6 design note written after S7 (2026-11-29).** `docs/S6_DIVERSITY_DESIGN.md` fixes the diversity thresholds
    the plan required before S7. It was written afterwards, from calibration data, and has no Mythos approval.

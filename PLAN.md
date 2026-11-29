@@ -28,7 +28,7 @@ Reset log: Before freezing, self-review found the first draft of the performance
 ## Phase 3 — Plan (min tier per step; every long step ends with CHECKPOINT)
 | Step | Tier | Work | Exit gate |
 |---|---|---|---|
-| S0 | Haiku | Verify UNVERIFIED items R7–R9 against primary sources; find `incon` license/URL. If a verified constant contradicts a frozen test → HALT, invoke Reset Rule. | Log updated, CHECKPOINT |
+| S0 | Haiku | Verify UNVERIFIED items R7–R9 against primary sources; find `incon` licence/URL. If a verified constant contradicts a frozen test → HALT, invoke Reset Rule. | Log updated, CHECKPOINT |
 | S1 | Sonnet | Scaffold package, `Timbre`, config, weights file (H&P signs), CI running `sha256sum -c` before pytest. | tests import |
 | S2 | Opus | Interference (Sethares first; Hutchinson-Knopoff variant behind `model=`). Vectorised over candidates. | test_interference green, CHECKPOINT |
 | S3 | Opus | Harmonicity (Milne pitch-class spectrum, Gaussian blur, template sweep, KL from uniform). | test_harmonicity green, CHECKPOINT |
@@ -55,7 +55,7 @@ Resiliency: each step reads `.checkpoints/state.json` on start, writes it on exi
 | R6 | Softmax underflow/NaN for distant targets | Medium | Log-sum-exp; frozen stability test |
 | R7 | Mode collapse: repetitive output that satisfies c* (e.g., stacking one interval) | High | Novelty penalty + diversity metrics in S9; sequential-consonance terms |
 | R8 | Correctness vs published `incon` implementation unproven (G3) | Medium | Separate follow-up protocol run on a host with R to add golden-value tests (requires Reset/new freeze) |
-| R9 | Licensing if `incon` code is reused | Medium | Clean-room reimplementation from papers; S0 records license |
+| R9 | Licensing if `incon` code is reused | Medium | Clean-room reimplementation from papers; S0 records licence |
 | R10 | Real-time use: model evaluation too slow for an audio thread | Medium | Precompute tables/level sets off-thread; perf budget |
 | R11 | Checkpoint corruption/half-write | Medium | Atomic replace + .bak + versioning (frozen tests) |
 | R12 | Test tampering by implementing agent | Medium | `sha256sum -c` in CI gate |
