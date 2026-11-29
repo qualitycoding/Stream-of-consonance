@@ -30,7 +30,7 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 93–99% of
 - Demo audio: `python examples/generate_demo.py` (rendered in `examples/out/`: standard vs free vs JI at several targets).
 
 ## Voice leading and refinement
-- `voice_leading_weight` (default 0; try 1) favours small leaps between successive notes. `voice_leading_scale_cents` (200) sets the cost scale.
+- `voice_leading_weight` (default 0; try 1; above 2 accuracy starts to suffer) favours small leaps between successive notes. `voice_leading_scale_cents` (200) sets the cost scale.
 - `refine="project"` (or `"mala"`) moves each newly chosen note off the grid onto the target consonance. It needs
   `pitch_mode="free"` and `familiarity_mode="off"`; see docs/S6_DIVERSITY_DESIGN.md and docs/VOICE_LEADING_REFINEMENT.md.
 - Low level: `consonance.refine.project_to_level_set` and `consonance.refine.mala`.

@@ -44,5 +44,25 @@ reintroduced. `pip install .` works (`packages = ["consonance"]`); the duplicate
 CI runs the frozen-hash check before pytest; a `ValidityWarning` flags out-of-domain setups; `docs/S6_DIVERSITY_DESIGN.md`
 fixes numeric diversity thresholds (written after S7, deviation D-910, provisional).
 
-Still open: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin refinement;
-sequential terms (design sketch only); the Opus review gate gate.
+Still open at that point: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin
+refinement; sequential terms; the Opus review gate.
+
+## Update 2026-11-29 (voice leading and Langevin refinement)
+| Area | Count |
+|---|---|
+| Original frozen tranche | 42 |
+| Frozen regression tranche R2 | 8 |
+| Frozen tranche R3: `test_voice_leading.py` 12, `test_langevin.py` 22 | 34 |
+| Not frozen: pitch mode 7, pitch grid 10, validity 6, diversity 4 | 27 |
+| Total | 111 |
+
+Implemented: voice-leading prior (`voice_leading_weight`), `consonance/refine.py` (`project_to_level_set` and a
+Metropolis-adjusted `mala`), generator `refine=` and `refine_note`, and `familiarity_mode="off"`. Measured effects are in
+`docs/VOICE_LEADING_REFINEMENT.md`: leaps fall 2.5 to 6 times at weight 1 to 2 (accuracy unchanged at weight 1, somewhat
+worse at weight 2 for target 1.6), and projection cuts realised error 2 to 3 times when familiarity is off. A first probe
+showed projection making the full-score error worse while the familiarity step function was on, so the generator now
+refuses `refine` without `familiarity_mode="off"` (D-912). Three seeds and one configuration, so these are indications.
+
+Still open: golden-value comparison with R `incon`; the listening test; the spectral-distance sequential term; the Opus
+review gate. Refinement is unvalidated perceptually: it hits the model's target more tightly, which says nothing about
+how it sounds.
