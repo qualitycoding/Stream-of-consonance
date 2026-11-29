@@ -95,3 +95,12 @@ and the "useful range" is narrowed; the two discontinuities are documented, test
 (`familiarity_tolerance_cents`). Tranche R6 (20 tests) is frozen. Test count: 220 (193 frozen in six tranches, 27 not). The
 listening test remains undone. Not fixed: real-time speed (finding 7 was misdiagnosed by the reviewer; the cost is in the harmonicity spectra and was cut by about 20%), and the
 default 20-cent tolerance (changing it would alter every calibration table; D-915).
+
+## Update 2026-11-29 (listening-test tooling)
+The listening test needs 20 or more human listeners, so only its tooling could be built (D-916): `consonance/listening/` (design, audio,
+analysis), `listening/` (page, manifest, 48 stimuli), `scripts/build_listening_test.py`, `scripts/analyse_listening.py`, frozen tranche R7
+(40 tests; 4 more page tests in headless Chromium are not frozen). Findings: the protocol's fixed targets are unreachable in several conditions
+(the model's highest score for four-note sonorities: about 1.9 for the stretched timbre, 1.05 to 1.5 for the inharmonic one), so targets were
+adapted per condition; the model is very sensitive to stretching (an exponent of 1.03 left nothing above 0.6). The analysis was validated on
+simulated listeners, never on real ratings. The power simulation says 20 listeners is too few for the nine-condition rule. Test count: 264
+(233 frozen in seven tranches, 31 not). The listening test itself remains undone; no claim about perception follows from anything here.

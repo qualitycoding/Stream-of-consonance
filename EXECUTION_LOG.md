@@ -33,3 +33,5 @@ Real R model run; two departures found and fixed (D-913); frozen tranche R4; cal
 Spectral-distance term (2026-11-29): `consonance/spectral.py`, `prior_fn` hook, tranche R5, `docs/SPECTRAL_DISTANCE.md`.
 
 Opus review (2026-11-29): `reviews/OPUS_REVIEW.md`; fixes and tranche R6 (20 tests), D-915, risk register updated, gate closed.
+
+Listening-test tooling (2026-11-29): stimuli, page, analysis, power simulation, tranche R7, D-916. The test itself awaits human listeners.

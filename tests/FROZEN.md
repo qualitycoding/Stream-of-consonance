@@ -38,3 +38,14 @@ resume, and continuity away from coincident pitch classes). Mutation checks: dro
 widening the sampler sigma by 15% fails the 3 tight-distribution tests (the original loose test still passes it, which is review finding 5);
 letting an unsupported-schema file rotate over the backup fails its test. Two tests deliberately pin documented limitations (a score jump of about 0.05 at an exact
 octave in `score_smooth`; the familiarity step of about 0.8 at the detection tolerance, D-915) so that fixing them later forces the documentation to be updated.
+
+## Tranche R7 (listening-test tooling, frozen 2026-11-29)
+`tests/test_listening_design.py`, `test_listening_audio.py`, `test_listening_analysis.py`, `listening/manifest.json` and the 48 stimuli
+(hashes in `FROZEN-R7.sha256`). The three test files were written before any of the code in `consonance/listening/` existed; the manifest
+tests then ran against the manifest built by `scripts/build_listening_test.py`. One wording mismatch between a test and a message
+("headphone" against "headphones") was fixed in the code, not the test. Before the freeze I added one test for a gap that a mutation
+check exposed (acceptance by positive slope rather than by the interval excluding zero passed every test). Mutation checks: accepting on
+the slope sign fails the new test; a 0.5 critical value in the interval fails the Type I error test; replacing the level normalisation
+fails four audio tests. `tests/test_listening_page.py` (headless Chromium, skipped without playwright) is not frozen; flipping the rating
+buttons to enabled-before-listening fails it. **No human has listened to any stimulus**; these tests establish that the tooling is correct,
+not that the model matches perception.
