@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening study: how pleasant is this sound?</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+  h1 { font-size: 1.4rem; } section { display: none; } section.active { display: block; }
+  button { font: inherit; padding: .5rem 1rem; margin: .25rem; cursor: pointer; }
+  .scale button { min-width: 3rem; } .scale { display: flex; flex-wrap: wrap; align-items: center; }
+  .ends { display: flex; justify-content: space-between; font-size: .9rem; color: #444; }
+  progress { width: 100%; } #status { min-height: 1.5rem; color: #444; }
+  pre { background: #f4f4f4; padding: .5rem; max-height: 10rem; overflow: auto; font-size: .75rem; }
+  [disabled] { cursor: not-allowed; }
+</style>
+</head>
+<body>
+<h1>Listening study</h1>
+
+<section id="s-intro" class="active">
+  <p>You will hear short musical sounds, each about two and a half seconds long, and rate how <b>pleasant</b> each one sounds.
+  There are no right or wrong answers. It takes about fifteen minutes.</p>
+  <p><b>What is recorded:</b> your ratings, how many times you played each sound, how long you took, and (if you choose) your years of
+  musical training. Nothing that identifies you is recorded: the study gives you a random code. At the end you download a small
+  file and send it to the person who gave you this link. You can stop at any time by closing the page.</p>
+  <p>Please use <b>headphones</b> and sit somewhere quiet.</p>
+  <label><input type="checkbox" id="consent"> I have read this and I agree to take part.</label><br>
+  <button id="go-intro" disabled>Start</button>
+</section>
+
+<section id="s-hp">
+  <p><b>Headphone check.</b> You will hear a short beep in one ear. Choose the ear. Three checks; you need all three right.</p>
+  <p id="hp-count"></p>
+  <button id="hp-play">Play the beep</button>
+  <p><button id="hp-left" disabled>Left ear</button> <button id="hp-right" disabled>Right ear</button></p>
+  <p id="hp-msg"></p>
+</section>
+
+<section id="s-vol">
+  <p><b>Volume.</b> Play this example and set your volume so that it is clear and comfortable, not loud. Please leave the volume alone after that.</p>
+  <audio id="vol-audio" controls preload="auto"></audio>
+  <p><button id="go-vol">The volume is comfortable</button></p>
+</section>
+
+<section id="s-fam">
+  <p><b>Examples.</b> Here are three of the sounds you will hear, to show the range. You do not rate these now.</p>
+  <div id="fam-list"></div>
+  <p><button id="go-fam">Start rating</button></p>
+</section>
+
+<section id="s-trial">
+  <progress id="prog" value="0" max="1"></progress>
+  <p id="trial-label"></p>
+  <p><button id="play">Play</button> <span id="status"></span></p>
+  <p>How <b>pleasant</b> does this sound?</p>
+  <div class="scale" id="scale"></div>
+  <div class="ends"><span>1 = very unpleasant</span><span>7 = very pleasant</span></div>
+</section>
+
+<section id="s-end">
+  <p><b>Thank you.</b> One optional question: for how many years have you played an instrument or sung regularly (0 if never)?</p>
+  <input id="training" type="number" min="0" max="80" step="1" placeholder="years (optional)">
+  <p><button id="finish">Finish</button></p>
+  <div id="result" hidden>
+    <p>Please download the file below and send it to the person who gave you this link.</p>
+    <p><button id="download">Download my ratings</button> <button id="copy">Copy to clipboard</button></p>
+    <pre id="json"></pre>
+  </div>
+</section>
+
+<script src="stimuli.js"></script>
+<script>
+"use strict";
+const RATE = (window.LT_TEST && window.LT_TEST.rate) || 1;      // test hook only: plays faster so the flow can be tested
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === id)); };
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(items, seed) { const r = mulberry32(seed), a = items.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function randomInt() { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0]; }
+function randomId() { const b = new Uint8Array(6); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, "0")).join(""); }
+
+const record = { version: 1, listener_id: randomId(), started_utc: new Date().toISOString(), finished_utc: null, headphones_ok: false,
+                 headphone_trials: [], training_years: null, order_seed: randomInt(), trials: [] };
+const LT = { record, shuffle, hpSide: null };
+window.LT = LT;
+const stimuli = window.STIMULI;
+const order = shuffle(stimuli, record.order_seed);
+let trial = 0, plays = 0, ended = false, t0 = 0, audio = null;
+
+function playUrl(url, onEnd) {
+  if (audio) { audio.pause(); }
+  audio = new Audio(url); audio.playbackRate = RATE; audio.onended = onEnd || null;
+  return audio.play();
+}
+
+// consent
+$("consent").onchange = () => { $("go-intro").disabled = !$("consent").checked; };
+$("go-intro").onclick = () => { show("s-hp"); hpRound(); };
+
+// headphone check: a 1 kHz beep in one ear only
+let hpDone = 0, hpRight = 0, hpCtx = null;
+function hpRound() { $("hp-count").textContent = `Check ${hpDone + 1} of 3`; $("hp-left").disabled = $("hp-right").disabled = true; LT.hpSide = Math.random() < 0.5 ? "left" : "right"; }
+$("hp-play").onclick = () => {
+  hpCtx = hpCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = hpCtx.createOscillator(), g = hpCtx.createGain(), p = hpCtx.createStereoPanner();
+  o.frequency.value = 1000; g.gain.value = 0.1; p.pan.value = LT.hpSide === "left" ? -1 : 1;
+  o.connect(g); g.connect(p); p.connect(hpCtx.destination); o.start(); o.stop(hpCtx.currentTime + 0.6);
+  $("hp-left").disabled = $("hp-right").disabled = false;
+};
+function hpAnswer(side) {
+  record.headphone_trials.push({ played: LT.hpSide, answered: side });
+  if (side === LT.hpSide) hpRight++;
+  hpDone++;
+  if (hpDone < 3) { hpRound(); return; }
+  record.headphones_ok = hpRight === 3;
+  if (record.headphones_ok) { show("s-vol"); $("vol-audio").src = stimuli.find(s => s.id === "A2").file; }
+  else { $("hp-msg").textContent = "The check was not passed. Please use stereo headphones (not speakers) and reload the page to try again."; $("hp-left").disabled = $("hp-right").disabled = $("hp-play").disabled = true; }
+}
+$("hp-left").onclick = () => hpAnswer("left");
+$("hp-right").onclick = () => hpAnswer("right");
+
+// volume and examples
+$("go-vol").onclick = () => { $("vol-audio").pause(); show("s-fam");
+  const list = $("fam-list"); list.innerHTML = "";
+  stimuli.filter(s => s.anchor).forEach((s, i) => { const d = document.createElement("p"); d.append(`Example ${i + 1}: `); const a = document.createElement("audio"); a.controls = true; a.src = s.file; a.preload = "auto"; d.append(a); list.append(d); }); };
+$("go-fam").onclick = () => { document.querySelectorAll("#fam-list audio").forEach(a => a.pause()); show("s-trial"); startTrial(); };
+
+// trials
+const scale = $("scale");
+for (let r = 1; r <= 7; r++) { const b = document.createElement("button"); b.textContent = r; b.dataset.r = r; b.disabled = true; b.onclick = () => rate(r); scale.append(b); }
+function setScale(on) { scale.querySelectorAll("button").forEach(b => b.disabled = !on); }
+function startTrial() {
+  plays = 0; ended = false; setScale(false); $("status").textContent = "";
+  $("trial-label").textContent = `Sound ${trial + 1} of ${order.length}`; $("prog").max = order.length; $("prog").value = trial;
+  $("play").disabled = false; $("play").textContent = "Play";
+}
+$("play").onclick = () => {
+  const s = order[trial]; plays++; $("play").disabled = true; $("status").textContent = "Playing…";
+  if (plays === 1) t0 = performance.now();
+  playUrl(s.file, () => { ended = true; $("play").disabled = false; $("play").textContent = "Play again"; $("status").textContent = "Now rate it."; setScale(true); }).catch(() => { $("status").textContent = "The sound could not be played. Check your volume and try again."; $("play").disabled = false; plays--; });
+};
+function rate(r) {
+  if (!ended) return;
+  record.trials.push({ trial_index: trial, stimulus_id: order[trial].id, rating: r, plays, rt_ms: Math.round(performance.now() - t0) });
+  try { localStorage.setItem("lt-progress", JSON.stringify(record)); } catch (e) {}
+  trial++;
+  if (trial < order.length) startTrial(); else { $("prog").value = order.length; show("s-end"); }
+}
+document.addEventListener("keydown", e => { if (/^[1-7]$/.test(e.key) && document.getElementById("s-trial").classList.contains("active")) rate(+e.key); });
+
+// finish
+$("finish").onclick = () => {
+  const v = $("training").value; record.training_years = v === "" ? null : Math.max(0, Math.min(80, parseInt(v, 10) || 0));
+  record.finished_utc = new Date().toISOString();
+  const text = JSON.stringify(record, null, 1); $("json").textContent = text; $("result").hidden = false; $("finish").disabled = true;
+  try { localStorage.removeItem("lt-progress"); } catch (e) {}
+};
+$("download").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("json").textContent], { type: "application/json" })); a.download = `listener-${record.listener_id}.json`; a.click(); };
+$("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("json").textContent);
+</script>
+</body>
+</html>
