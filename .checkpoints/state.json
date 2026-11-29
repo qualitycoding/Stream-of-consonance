@@ -22,16 +22,15 @@
  },
  "phase5": {
   "commit_local": true,
-  "pushed": "Stream-of-consonance main pushed earlier; the 2026-11-29 branch is local until pushed",
-  "reason": "outstanding-issues pass done on a local branch"
+  "pushed": "branch fix/outstanding-20261129 pushed; PR #1",
+  "reason": "outstanding-issues pass"
  },
  "open_items": [
   "golden-value validation vs R incon",
   "listening test",
   "Langevin refinement",
   "sequential terms (design sketch only)",
-  "Mythos/Fable review gate",
-  "push the 2026-11-29 branch and the new lesson to Lessons"
+  "Mythos/Fable review gate"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",

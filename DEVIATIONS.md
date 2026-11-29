@@ -18,7 +18,7 @@
    recorded as same-author substitutions with High risk, per S-ADD-090.
 5. **Learning-store push deferred (superseded).** The v3.9 round left G-003 pending. It was signed off afterwards:
    lessons went to `qualitycoding/Lessons` (`e937197`) and knowledge to `qualitycoding/knowledge` (`16e9227`); see
-   `GATE-G-003.md`. A twelfth lesson (British English) was added on 2026-11-29 and is not yet in the `Lessons` repository.
+   `GATE-G-003.md`. The `Lessons` repository has since gained entries from other work, so this repository's `lessons/` folder is a snapshot of the 11 lessons from this run, not the live store.
 
 6. **D-910 — S6 design note written after S7 (2026-11-29).** `docs/S6_DIVERSITY_DESIGN.md` fixes the diversity thresholds
    the plan required before S7. It was written afterwards, from calibration data, and has no Mythos approval.
