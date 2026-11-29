@@ -27,3 +27,8 @@
    replacing the Mythos/Fable review the plan required. The plan's tier hierarchy (PLAN.md line 10) is unchanged; Opus
    sits below Fable and Mythos in it, so the plan's reasons for reserving those tiers (architecture and pre-mortem
    review) are knowingly set aside by this decision. The review itself has not been performed.
+8. **D-912 — voice leading and refinement added after the plan's S7 (2026-11-29).** Written test-first: the analytic tests
+   failed before the code. Real-model thresholds were set after probes, three test parameters of mine were corrected
+   before the freeze (listed in `tests/FROZEN.md`), and one design change followed a probe: refinement requires
+   `familiarity_mode="off"` because the familiarity step function made refinement raise the realised error. The
+   spectral-distance term in the plan's S6 row is still not implemented. No review has happened (the reviewer is Opus, D-911).

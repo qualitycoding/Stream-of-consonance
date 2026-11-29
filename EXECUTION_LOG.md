@@ -22,3 +22,7 @@
 Packaging fixed; `pitchgrid.py` merged into `pitchset.py`; frozen regression tranche R2 added; `ValidityWarning`;
 `consonance/diversity.py` and `docs/S6_DIVERSITY_DESIGN.md` (D-910); CI workflow (not yet run on GitHub); run-branch
 lessons and knowledge brought onto this branch (a British-English lesson already existed in the store, so none was added); G-003 wording reconciled; README and report counts corrected.
+
+## Voice leading and Langevin refinement (2026-11-29, branch `feat/voice-leading-langevin`)
+Voice-leading prior and post-step hook in the sampler; `consonance/refine.py`; generator `refine`; `familiarity_mode="off"`;
+frozen tranche R3 (34 tests); comparison script and `docs/VOICE_LEADING_REFINEMENT.md`; S6 note, README and report updated.

@@ -45,8 +45,8 @@ class Weights:
 class CompositeModel:
     def __init__(self, timbre: Timbre, weights: Weights | None = None, familiarity_mode: str = "drop",
                  max_hz: float = 20000.0):
-        if familiarity_mode not in ("drop", "strict"):
-            raise ValueError("familiarity_mode must be 'drop' or 'strict'")
+        if familiarity_mode not in ("drop", "strict", "off"):
+            raise ValueError("familiarity_mode must be 'drop', 'strict' or 'off'")
         self.timbre = timbre
         self.weights = weights if weights is not None else Weights()
         self.familiarity_mode = familiarity_mode
@@ -67,7 +67,10 @@ class CompositeModel:
                          "were fitted on harmonic tones")
         elif n != 11 or any(abs(a - 1.0 / (i + 1)) > 1e-9 for i, a in enumerate(t.amps)):
             notes.append("timbre differs from the calibration timbre (11 harmonics, amplitude 1/h)")
-        if not twelve_tet_only and self.familiarity_mode == "drop":
+        if self.familiarity_mode == "off":
+            notes.append("familiarity_mode='off': the corpus familiarity term is replaced by a constant for every chord, "
+                         "but the weights were fitted with it, so absolute scores are shifted")
+        elif not twelve_tet_only and self.familiarity_mode == "drop":
             notes.append("non-12-TET pitches: the corpus familiarity term is undefined and omitted for those chords, "
                          "but the weights were fitted with it, so absolute scores are shifted")
         return notes
@@ -83,6 +86,8 @@ class CompositeModel:
             raise TimbreMismatchError("timbre used for synthesis differs from the timbre the model scores")
 
     def _fam(self, cents_abs):
+        if self.familiarity_mode == "off":        # never look up the corpus: the score is smooth in the pitches
+            return None
         v = fam.familiarity_from_cents(cents_abs)
         if v is None and self.familiarity_mode == "strict":
             raise UnsupportedTuningError("chord is not 12-TET; familiarity undefined (use familiarity_mode='drop')")
@@ -108,6 +113,20 @@ class CompositeModel:
 
     def score(self, freqs_hz) -> float:
         return float(self._combine(self.features(freqs_hz)))
+
+    def score_smooth(self, freqs_hz) -> float:
+        """Composite score without the corpus-familiarity step function: the familiarity term is replaced by its
+        neutral constant for every chord. Continuous in the pitches (piecewise smooth), so it has usable gradients for
+        `refine`. It equals `score` for any chord that `score` treats as non-12-TET, and always equals it when
+        familiarity_mode='off'; near 12-TET chords the two otherwise differ by
+        w_fam * (log P(chord type) - neutral log P)."""
+        f = _validate(freqs_hz)
+        F, A = _partials(f[None, :], self.timbre, self.max_hz)
+        cents = 1200.0 * np.log2(f / REF_HZ)
+        w = self.weights
+        return float(w.intercept + w.interference * dissonance_from_partials(F, A, "hutchinson")[0]
+                     + w.harmonicity * harmonicity(cents, self.timbre) + w.familiarity * fam.neutral_log_prob()
+                     + w.n_notes * f.size)
 
     # -- vectorised: score held ∪ {candidate} for every candidate --------------------------------------------
     def score_with_candidates(self, held_hz, candidate_hz) -> np.ndarray:

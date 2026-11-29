@@ -21,7 +21,7 @@ Result: 77 tests pass (see the update at the end for the counts by file). The or
 1. **Bug found by the S9 harness, fixed:** `window=w` originally scored the candidate against the last `w` notes (w+1 sounding) while calibration measured `w`. Fixed: candidate is scored with the last `w-1` notes. Frozen tests do not cover `window`, so no test change was needed (a regression test for it should be added in the *next* protocol run).
 2. **Mode collapse (risk R7) confirmed** at high targets (target 2.4 for 4-note sonorities: ~3-4 distinct quarter-tone pitch classes in 30 notes). Novelty prior (`novelty_weight`) improves diversity up to target 2.0 (9 -> 13 distinct) but cannot fix targets near the attainable maximum, where few sonorities qualify (4-note random-search max ≈ 2.0). Use lower targets or smaller windows for variety.
 3. **Achieved accuracy** (novelty 1.5, sigma 0.1, tol ±0.25, 3 seeds x 30 steps): 100/99/99/91/90/76% within tolerance for c* = 0.4/0.8/1.2/1.6/2.0/2.4; realised mean sits 0.02–0.2 *below* target at high c* (sampler bias toward the many lower-scoring candidates; reduce sigma to tighten).
-4. **Not implemented:** gradient/Langevin refinement (design-only in the plan; interference/harmonicity are smooth, familiarity is not).
+4. **Langevin refinement: now implemented** (2026-11-29, `consonance/refine.py`; see the update at the end). Interference and harmonicity are smooth, familiarity is not, which is why refinement needs `familiarity_mode="off"`.
 5. **Not validated:** agreement with R `incon` outputs (no R here; risk R8). My harmonicity uses continuous Gaussians on a 1-cent grid, whereas hrep rounds partial positions to bins, so tiny numeric differences are expected. Qualitative ordering is sane (octave 3.06 > fifth 2.47 > major triad 2.02 > minor 1.88 > sus4 1.83 > aug 1.27 > dim 1.06 > cluster -0.36).
 6. `familiarity_mode='drop'` substitutes the corpus mean log-probability (-2.34), not zero, to keep scores on the same scale; microtonal scores are therefore approximate. Perceptual validity outside 12-TET/harmonic timbres is unmeasured (risk R1).
 7. Chord size effect disabled by default (incon does the same); enable via `Weights(n_notes=0.422267698605598)`.
@@ -44,5 +44,25 @@ reintroduced. `pip install .` works (`packages = ["consonance"]`); the duplicate
 CI runs the frozen-hash check before pytest; a `ValidityWarning` flags out-of-domain setups; `docs/S6_DIVERSITY_DESIGN.md`
 fixes numeric diversity thresholds (written after S7, deviation D-910, provisional).
 
-Still open: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin refinement;
-sequential terms (design sketch only); the Opus review gate gate.
+Still open at that point: golden-value comparison with R `incon` (no R here); the listening test (protocol only); Langevin
+refinement; sequential terms; the Opus review gate.
+
+## Update 2026-11-29 (voice leading and Langevin refinement)
+| Area | Count |
+|---|---|
+| Original frozen tranche | 42 |
+| Frozen regression tranche R2 | 8 |
+| Frozen tranche R3: `test_voice_leading.py` 12, `test_langevin.py` 22 | 34 |
+| Not frozen: pitch mode 7, pitch grid 10, validity 6, diversity 4 | 27 |
+| Total | 111 |
+
+Implemented: voice-leading prior (`voice_leading_weight`), `consonance/refine.py` (`project_to_level_set` and a
+Metropolis-adjusted `mala`), generator `refine=` and `refine_note`, and `familiarity_mode="off"`. Measured effects are in
+`docs/VOICE_LEADING_REFINEMENT.md`: leaps fall 2.5 to 6 times at weight 1 to 2 (accuracy unchanged at weight 1, somewhat
+worse at weight 2 for target 1.6), and projection cuts realised error 2 to 3 times when familiarity is off. A first probe
+showed projection making the full-score error worse while the familiarity step function was on, so the generator now
+refuses `refine` without `familiarity_mode="off"` (D-912). Three seeds and one configuration, so these are indications.
+
+Still open: golden-value comparison with R `incon`; the listening test; the spectral-distance sequential term; the Opus
+review gate. Refinement is unvalidated perceptually: it hits the model's target more tightly, which says nothing about
+how it sounds.

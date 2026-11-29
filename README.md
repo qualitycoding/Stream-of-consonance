@@ -29,14 +29,20 @@ per 2 octaves is coarser but still lands within ±0.25 of the target 93–99% of
 - Resumable runs: pass `Checkpoint(path)`; interrupted runs resume bit-identically.
 - Demo audio: `python examples/generate_demo.py` (rendered in `examples/out/`: standard vs free vs JI at several targets).
 
+## Voice leading and refinement
+- `voice_leading_weight` (default 0; try 1; above 2 accuracy starts to suffer) favours small leaps between successive notes. `voice_leading_scale_cents` (200) sets the cost scale.
+- `refine="project"` (or `"mala"`) moves each newly chosen note off the grid onto the target consonance. It needs
+  `pitch_mode="free"` and `familiarity_mode="off"`; see docs/S6_DIVERSITY_DESIGN.md and docs/VOICE_LEADING_REFINEMENT.md.
+- Low level: `consonance.refine.project_to_level_set` and `consonance.refine.mala`.
+
 ## Setup
 
 Needs Python 3.10 or later and `numpy`. Install with `pip install .` (add `[dev]` for the test tools), or run from the
 repository root with `pip install numpy pytest`.
 
-Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 77 tests. 50 are frozen: the original 42, listed in
-`tests/FROZEN.sha256`, and 8 regression tests, listed in `tests/FROZEN-R2.sha256`. The other 27 (pitch modes, validity
-warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
+Run tests: `sh scripts/verify_frozen.sh && python -m pytest`. There are 111 tests. 84 are frozen: the original 42, listed in
+`tests/FROZEN.sha256`, 8 regression tests in `tests/FROZEN-R2.sha256`, and 34 voice-leading and refinement tests in
+`tests/FROZEN-R3.sha256`. The other 27 (pitch modes, validity warnings, diversity) are ordinary tests that may change. See tests/FROZEN.md.
 Calibration: `python scripts/calibration_report.py docs` -> docs/CALIBRATION.md; `python scripts/compare_pitch_modes.py docs` -> docs/PITCH_MODES.md.
 Diversity thresholds for judging mode collapse: docs/S6_DIVERSITY_DESIGN.md.
 
