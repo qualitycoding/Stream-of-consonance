@@ -69,3 +69,7 @@ Licence: Apache-2.0 (see LICENSE). Third-party attribution for the incon/hrep fo
   harmonicity term de-duplicates pitch classes, and by a smaller amount in roughness where partials coincide.
 - A checkpoint records the model (timbre, reference pitch, familiarity mode and tolerance, weights, candidate set); resuming
   under a different model is refused.
+
+## Listening test (tooling only)
+`listening/` holds a browser page, 48 stimuli and a manifest; `scripts/analyse_listening.py` applies the pre-registered analysis (install
+with `pip install .[listening]`). The test has **not** been run: it needs 30 or more listeners. See docs/LISTENING_PROTOCOL.md.

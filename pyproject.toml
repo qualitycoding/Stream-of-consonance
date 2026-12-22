@@ -7,9 +7,10 @@ dependencies = ["numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest", "rdata"]
+listening = ["pandas", "statsmodels", "scipy"]
 
 [tool.setuptools]
-packages = ["consonance"]
+packages = ["consonance", "consonance.listening"]
 
 [tool.setuptools.package-data]
 consonance = ["data/*.json"]

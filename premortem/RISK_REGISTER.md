@@ -22,4 +22,6 @@ R1 to R12 of PLAN.md were revisited. Status changes and new risks:
 | R14: score discontinuities (familiarity step, pitch-class duplicates) mislead gradient or level-set methods | Medium | `familiarity_tolerance_cents`, `familiarity_mode="off"`, documentation, tests pinning the known jumps | Open, documented |
 | R15: scripts and documents drift apart (calibration default) | Medium | Script default now equals the committed setting; README states it | Mitigated |
 | R16: conclusions rest on 3 seeds and one configuration, and thresholds were set after probes | Medium | Disclosed in S6 note, D-910 and the derived documents; no re-derivation done | Open |
-| R17: listening test not done, so no perceptual validity claim | High | Protocol only (`docs/LISTENING_PROTOCOL.md`); every document says model-consonance, not perceptual | Open |
+| R17: listening test not done, so no perceptual validity claim | High | Tooling built and tested (D-916); the test needs 30 or more human listeners and has not been run (`docs/LISTENING_PROTOCOL.md`); every document says model-consonance, not perceptual | Open |
+| R18: the listening test is underpowered at the protocol's 20 listeners, so a failing condition could be noise | Medium | Power simulation in the protocol: recruit 30 or more | Open |
+| R19: model scores for the inharmonic and stretched timbres are an extrapolation (weights fitted on harmonic tones), and the percussive stimulus decays while the model scores a steady spectrum | Medium | Disclosed in the protocol; the test is designed to find exactly this | Open |

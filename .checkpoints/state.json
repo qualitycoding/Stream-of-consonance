@@ -11,16 +11,17 @@
  ],
  "gate": "Opus review performed 2026-11-29: accept with conditions; conditions met (reviews/OPUS_REVIEW.md, D-915)",
  "tests": {
-  "total": 220,
-  "passed": 220,
-  "frozen": 193,
+  "total": 264,
+  "passed": 264,
+  "frozen": 233,
   "frozen_manifests": [
    "tests/FROZEN.sha256",
    "tests/FROZEN-R2.sha256",
    "tests/FROZEN-R3.sha256",
    "tests/FROZEN-R4.sha256",
    "tests/FROZEN-R5.sha256",
-   "tests/FROZEN-R6.sha256"
+   "tests/FROZEN-R6.sha256",
+   "tests/FROZEN-R7.sha256"
   ],
   "modified": false
  },
@@ -30,7 +31,7 @@
   "reason": "outstanding-issues pass"
  },
  "open_items": [
-  "listening test"
+  "listening test: tooling built, awaiting 30+ human listeners (D-916)"
  ],
  "execution_context": {
   "objective": "v3.9 planning addendum amendment (planning-only)",
