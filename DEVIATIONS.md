@@ -54,3 +54,13 @@
    20 listeners gives a joint chance of about 0.6 of passing the nine-condition rule even if every slope were 0.8, so 30 or more are advised. The
    tests of tranche R7 were written before the code; the manifest tests were run against a manifest built afterwards, and one test was added after a
    mutation check showed a gap.
+
+13. **D-917 — listening study run and closed with exceptions (2026-12-22).** Only five listeners could be recruited
+    (protocol minimum 20, advised 30+), so the power premise of the pre-registered acceptance rule is void; no further
+    candidates exist. Result (`listening/results-2026-12-22.md`): 7 of 9 conditions pass the slope rule — all harmonic
+    and stretched conditions across all three tunings; inharmonic/31-EDO (slope 0.472, 95% CI −0.378..1.323) and
+    inharmonic/just (slope 0.321, CI −0.196..0.839) fail, as the analysis report marks them, outside the validated domain.
+    Pooled within-condition slope 1.511 (1.173..1.849); anchors ordered as expected. Owner decision: the study is
+    closed as complete-with-exceptions. The acceptance gate is NOT marked passed; the validated-domain claim is scoped
+    to the seven passing conditions and treated as preliminary (n=5 is under the protocol minimum); downstream
+    documentation must not claim validation in the two failing conditions.

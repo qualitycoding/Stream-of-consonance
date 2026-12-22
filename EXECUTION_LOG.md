@@ -35,3 +35,10 @@ Spectral-distance term (2026-11-29): `consonance/spectral.py`, `prior_fn` hook, 
 Opus review (2026-11-29): `reviews/OPUS_REVIEW.md`; fixes and tranche R6 (20 tests), D-915, risk register updated, gate closed.
 
 Listening-test tooling (2026-11-29): stimuli, page, analysis, power simulation, tranche R7, D-916. The test itself awaits human listeners.
+
+## Listening study run and closed with exceptions (2026-12-22, branch `feat/listening-test`)
+Five listeners (no more candidates; protocol minimum 20 unreachable, D-917). 7 of 9 conditions pass the pre-registered
+slope rule; inharmonic/31-EDO and inharmonic/just fail and stay outside the validated domain. Verdict NOT ACCEPTED
+per the registered rule; study closed complete-with-exceptions (D-917), validated-domain claim scoped to the seven
+passing conditions, treated as preliminary. Results recorded in `listening/results-2026-12-22.md`; protocol status
+updated. Listener JSONs not committed (anonymous, held locally).

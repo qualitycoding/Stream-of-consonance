@@ -1,7 +1,6 @@
 # Listening-test protocol (S9b): READY TO RUN, NOT RUN
 
-**Status.** The tooling is built and tested (tranche R7, `tests/FROZEN-R7.sha256`). **No human has listened to any stimulus and no
-rating exists.** Nothing in this repository says whether the model matches perception; that is what this test measures.
+**Status.** RUN 2026-12-22 with five listeners; no more candidates (D-917: the protocol minimum of 20 was unreachable). **Closed with exceptions.** Per the pre-registered nine-condition rule the verdict is NOT ACCEPTED: inharmonic/31-EDO and inharmonic/just have slope confidence intervals spanning zero and are marked outside the validated domain; the other seven conditions pass, including all harmonic and stretched conditions across all three tunings. Full output in `listening/results-2026-12-22.md`. D-917: the acceptance gate is not marked passed; the validated-domain claim is scoped to the seven passing conditions, treated as preliminary (n=5 under minimum), and must not be extended to the two failing conditions.
 
 ## Purpose
 Measure how far model consonance c* departs from perceived pleasantness, especially outside the calibration domain (12-TET
