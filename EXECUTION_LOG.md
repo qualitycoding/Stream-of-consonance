@@ -42,3 +42,8 @@ slope rule; inharmonic/31-EDO and inharmonic/just fail and stay outside the vali
 per the registered rule; study closed complete-with-exceptions (D-917), validated-domain claim scoped to the seven
 passing conditions, treated as preliminary. Results recorded in `listening/results-2026-12-22.md`; protocol status
 updated. Listener JSONs not committed (anonymous, held locally).
+
+## Familiarity tolerance numerical margin (2026-12-22, branch `feat/familiarity-tolerance-margin`)
+`consonance/familiarity.py`: `TOLERANCE_MARGIN_CENTS = 1e-9` added to the detection cutoff (D-918) so exact-boundary
+chords are classified identically by vectorised numpy and scalar C++ log2 (needed for VST port T-011 cross-language
+stream identity). No test files changed; frozen manifests verify OK; R incon golden comparisons 36/36 pass.
