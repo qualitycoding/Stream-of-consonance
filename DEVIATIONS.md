@@ -64,3 +64,13 @@
     closed as complete-with-exceptions. The acceptance gate is NOT marked passed; the validated-domain claim is scoped
     to the seven passing conditions and treated as preliminary (n=5 is under the protocol minimum); downstream
     documentation must not claim validation in the two failing conditions.
+
+14. **D-918 — numerical margin on the familiarity 20-cent detection cutoff (2026-12-22).** `familiarity.py` now tests
+    `deviation > tolerance_cents + TOLERANCE_MARGIN_CENTS` with `TOLERANCE_MARGIN_CENTS = 1e-9` instead of a bare
+    `> tolerance_cents`. Reason: intervals at mathematically exact 20.0 cents deviate by ~1e-13 cents depending on
+    vectorised-numpy versus scalar-libm `log2` rounding, so the discrete boundary flipped between the Python oracle and
+    the C++ VST port (and between CPUs), breaking VST test T-011's exact stream reproduction. A 1e-9-cent margin is
+    far below perception and ~7,000 times above the rounding noise; tested over all 29,337 candidate evaluations of
+    the VST stream fixtures it gave 0 disagreements between vectorised numpy and scalar `math.log2`. Behaviour is
+    unchanged for every chord more than 1e-9 cents from the boundary (D-915's pinned step-size test at 19.9/20.1 cents
+    is unaffected; R incon golden tests 36/36 pass; frozen manifests verify unchanged).

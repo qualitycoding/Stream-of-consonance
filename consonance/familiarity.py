@@ -11,6 +11,11 @@ import numpy as np
 
 _DATA = os.path.join(os.path.dirname(__file__), "data", "billboard_pc_chord_type_counts.json")
 TOLERANCE_CENTS = 20.0
+# Numerical margin on the detection cutoff (D-918). Intervals at exactly `tolerance_cents` deviate from the exact value
+# by ~1e-13 cents depending on float log2 rounding (numpy vectorised ufunc vs scalar libm). Without the margin, C++ and
+# vectorised numpy disagree on a discrete branch worth ~0.8 score units. 1e-9 cents is far below perception and far above
+# that rounding noise, so both implementations agree on every boundary chord.
+TOLERANCE_MARGIN_CENTS = 1e-9
 
 
 @lru_cache(maxsize=1)
@@ -31,7 +36,7 @@ def chord_type_id(rel_pcs) -> int:
 
 
 def chord_type_from_cents(cents_abs, tolerance_cents: float = TOLERANCE_CENTS) -> frozenset | None:
-    """Bass-relative 12-TET pitch-class set, or None if any interval is > tolerance_cents from equal temperament.
+    """Bass-relative 12-TET pitch-class set, or None if any interval is > tolerance_cents + TOLERANCE_MARGIN_CENTS.
     The default tolerance (20 cents) is this package's own choice; the R reference returns NA for non-integer pitches.
     The detection is a step: a chord just inside the tolerance gets its corpus probability, one just outside the neutral value."""
     c = [float(x) for x in cents_abs]
@@ -40,7 +45,7 @@ def chord_type_from_cents(cents_abs, tolerance_cents: float = TOLERANCE_CENTS) -
     for x in c:
         rel = x - lo
         r = round(rel / 100.0)
-        if abs(rel - 100.0 * r) > tolerance_cents:
+        if abs(rel - 100.0 * r) > tolerance_cents + TOLERANCE_MARGIN_CENTS:
             return None
         pcs.add(int(r) % 12)
     pcs.add(0)
